@@ -77,8 +77,19 @@ describe('maze paint: swipes', () => {
       inp.release(id)
       tick()
     }
-    return { game, tick, swipe }
+    return { game, tick, swipe, inp }
   }
+
+  it('a new touch after cancellation does not complete the previous swipe', () => {
+    const { game, tick, inp } = solo()
+    const d = game.levels[0]!.solution[0]!
+    inp.press(1, 500, 900)
+    tick()
+    inp.cancel(1)
+    inp.press(1, 500 + [0, 1, 0, -1][d]! * 120, 900 + [-1, 0, 1, 0][d]! * 120)
+    tick()
+    expect(game.s.panels[0]!.moves).toBe(0)
+  })
 
   it('a swipe on a cleared board is not carried over to the next level', () => {
     const { game, tick, swipe } = solo()

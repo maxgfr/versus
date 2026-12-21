@@ -78,7 +78,6 @@ export function home(root: HTMLElement, initial: Mode = ui.local, panel?: HTMLEl
         'div.card-art',
         img,
         g.isNew && h('span.badge.new', 'NEW'),
-        shot && h('span.glyph', { 'aria-hidden': 'true' }, g.glyph),
         fav && h('span.fav-mark', { 'aria-label': 'Favourite' }, icon('starFill')),
       ),
       h('span.card-name', g.name),

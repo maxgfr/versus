@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 test('home shows the scoreboard and game cards without errors', async ({ page }) => {
   const errors: string[] = []
@@ -85,4 +85,93 @@ test('two fingers at once both register (air hockey style multi-touch)', async (
     })
   })
   await expect(page.locator('.count')).toBeVisible()
+})
+
+test('solo records use points or times and respect the selected maze difficulty', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'versus:v1',
+      JSON.stringify({
+        settings: { difficulty: 'hard' },
+        records: { blocks: 185, 'fruit-merge': 450, 'maze-paint': 22, 'maze-paint-hard': 75.5 },
+      }),
+    )
+  })
+  await page.reload()
+  await page.getByRole('button', { name: '1P', exact: true }).click()
+  for (const [id, label] of [
+    ['blocks', '185 pts'],
+    ['fruit-merge', '450 pts'],
+    ['maze-paint', '1:15.5'],
+  ]) {
+    await page.goto('./#/play/' + id)
+    await expect(page.locator('.solo .ready-rules')).toHaveText('Your best: ' + label)
+  }
+})
+test('an accelerated demonstration never changes match or play counts', async ({ page }) => {
+  await page.goto('./#/play/fuse-frenzy?demo&speed=8')
+  await expect(page.locator('.overlay.result')).toBeVisible({ timeout: 30000 })
+  const data = await page.evaluate(() => JSON.parse(localStorage.getItem('versus:v1') ?? '{}'))
+  expect(data.plays?.['fuse-frenzy']).toBeUndefined()
+  expect(data.score ?? [0, 0]).toEqual([0, 0])
+})
+
+async function playHexBridge(page: Page) {
+  await expect(page.locator('.ready-btn')).toHaveCount(2)
+  for (const b of await page.locator('.ready-btn').all()) await b.click()
+  await page.waitForFunction(() => !document.querySelector('.ready-btn,.count'))
+  // Fill the top rows of the rhombus until one path wins, whoever started.
+  const size = page.viewportSize()!
+  const scale = Math.min(size.width / 1000, size.height / 1800)
+  for (let i = 0; i < 25; i++) {
+    const x = ((i % 5) - 2) * 126 + (Math.floor(i / 5) - 2) * 63
+    const y = (Math.floor(i / 5) - 2) * 109
+    await page.touchscreen.tap(size.width / 2 + x * scale, size.height / 2 + y * scale)
+    await page.waitForTimeout(235)
+    if (await page.locator('.overlay.result').isVisible()) break
+  }
+  await expect(page.locator('.overlay.result')).toBeVisible()
+}
+
+test('both players can reach the controls on a compact phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('./#/play/ice-curling')
+  const ready = page.locator('.ready-btn')
+  await expect(ready).toHaveCount(2)
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  for (const button of await ready.all()) await expect(button).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.stepper')).toBeInViewport({ ratio: 1 })
+  await page.goto('./#/play/hex-bridge?demo&speed=8')
+  const replay = page.getByRole('button', { name: 'Rematch' })
+  await expect(replay).toBeInViewport({ ratio: 1, timeout: 20000 })
+  await expect(page.getByRole('button', { name: 'Games', exact: true })).toBeInViewport({
+    ratio: 1,
+  })
+})
+
+test('a short local match can be replayed and exited', async ({ page }) => {
+  await page.goto('./#/play/hex-bridge')
+  await playHexBridge(page)
+  await page.getByRole('button', { name: 'Rematch' }).first().click()
+  await expect(page.locator('.ready-btn')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Back to games' }).click()
+  await expect(page.locator('.stage')).toHaveCount(0)
+})
+
+test('leaving tournament results saves the completed game exactly once', async ({ page }) => {
+  // A neutral shuffle preserves registry order and starts with Hex Bridge.
+  await page.addInitScript(() => {
+    Math.random = () => 0.5
+  })
+  await page.goto('./#/tournament')
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await page.getByRole('button', { name: 'Play Hex Bridge' }).click()
+  await playHexBridge(page)
+  await page.getByRole('button', { name: 'Quit', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Start a tournament' }).click()
+  await expect(page.getByRole('heading', { name: 'Game 2 of 5' })).toBeVisible()
+  await expect(page.locator('.t-list .w')).toHaveCount(1)
 })

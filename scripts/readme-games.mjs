@@ -21,9 +21,11 @@ for (const f of families) {
   lines.push(`**${f.label}** (${games.length}): ${games.join(' · ')}`, '')
 }
 const md = readFileSync('README.md', 'utf8')
-const out = md.replace(
-  /<!-- games:start -->[\s\S]*<!-- games:end -->/,
-  `<!-- games:start -->\n${total} games, all playable two players on one phone.\n\n${lines.join('\n').trim()}\n<!-- games:end -->`,
-)
+const out = md
+  .replace(/- \d+ original mini-games/, `- ${total} original mini-games`)
+  .replace(
+    /<!-- games:start -->[\s\S]*<!-- games:end -->/,
+    `<!-- games:start -->\n\n${total} games, all playable by two people on one phone.\n\n${lines.join('\n').trim()}\n<!-- games:end -->`,
+  )
 writeFileSync('README.md', out)
 console.log(`${total} games listed`)

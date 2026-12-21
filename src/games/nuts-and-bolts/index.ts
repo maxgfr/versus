@@ -290,7 +290,7 @@ class NutsAndBolts extends PuzzleRace<State> {
     if (held) return
     h.drag = null
     // Let go without travel: a tap, the run waits above its bolt for the second tap.
-    if (!d.moved) return
+    if (!ptr || !d.moved) return
     const i = boltUnder(geo, b.bolts.length, d.x, d.y)
     if (i < 0) return
     this.tap(side, i, { x: d.x, y: d.y, vx: d.vx })

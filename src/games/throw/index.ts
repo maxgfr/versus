@@ -107,6 +107,11 @@ class HammerThrow extends TurnGame<State> {
     }
     // Swirling the held finger works the spin up: its speed is the drive.
     const p = pi.held.get(this.ptr)
+    if (!p && !pi.ups.some((u) => u.id === this.ptr)) {
+      s.spin = null
+      this.ptr = -1
+      return
+    }
     let drive = 0
     if (p) {
       drive = swirl(Math.hypot(p.x - this.lx, p.y - this.ly) / dt)

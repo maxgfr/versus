@@ -34,6 +34,20 @@ function botContext(
 }
 
 describe('snakes: swipes steer', () => {
+  it('turns on swipes completed between two ticks', () => {
+    const ctx = botContext(3, 'normal', [false, false])
+    ctx.mode = '2p'
+    ctx.input = new Input(ctx.stage, ctx.mode, 0)
+    const game = createGame()
+    game.init(ctx)
+    const red = ctx.input.player(0)
+    red.press(1, 400, 1200)
+    red.release(1, 520, 1200)
+    game.update(STEP)
+    const bike = (game.snapshot() as { s: State }).s.b.bikes[0]!
+    expect(bike.dir === 1 || bike.q[0] === 1).toBe(true)
+  })
+
   it('a drag across your half turns your bike that way, a reverse is ignored', () => {
     const input = new Input({} as GameContext['stage'], '2p', 0)
     const ctx = {

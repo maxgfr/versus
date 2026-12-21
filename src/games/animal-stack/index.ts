@@ -284,7 +284,7 @@ class AnimalStack extends BaseGame<State> {
     const btn = ROTATE_BTN[this.ctx.mode === '1p' ? 0 : s.turn]
     for (const pi of this.inputs()) {
       for (const d of pi.downs) {
-        if (Math.hypot(d.x - btn.x, d.y - btn.y) < btn.r * 1.3) {
+        if (Math.hypot(d.x0 - btn.x, d.y0 - btn.y) < btn.r * 1.3) {
           s.ha += Math.PI / 4
           this.ctx.audio.play('click')
           continue
@@ -296,9 +296,12 @@ class AnimalStack extends BaseGame<State> {
       if (p) {
         s.aiming = true
         s.hx = clampHover(this.toScene(p.x, p.y).x, s.piece)
-      } else if (pi.ups.some((u) => u.id === this.aimPtr)) {
+      } else {
+        const up = pi.ups.find((u) => u.id === this.aimPtr)
         this.aimPtr = null
         s.aiming = false
+        if (!up) continue // A cancelled drag frees the crane without dropping.
+        s.hx = clampHover(this.toScene(up.x, up.y).x, s.piece)
         this.drop()
       }
     }

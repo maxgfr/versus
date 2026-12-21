@@ -1,5 +1,5 @@
-// Card art: capture each game in action (computer vs computer) and save a
-// small WebP under src/assets/thumbs/. Run against a dev or preview server:
+// Review only: capture each game in action (computer vs computer) and save a
+// small WebP under .impeccable/gameplay/. Run against a dev or preview server:
 //   BASE=http://localhost:5173/versus/ node scripts/thumbs.mjs [--force] [id ...]
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
@@ -12,7 +12,7 @@ const only = args.filter((a) => !a.startsWith('--'))
 const ids = readdirSync('src/games').filter(
   (id) => existsSync(`src/games/${id}/index.ts`) && (!only.length || only.includes(id)),
 )
-const out = 'src/assets/thumbs'
+const out = '.impeccable/gameplay'
 mkdirSync(out, { recursive: true })
 mkdirSync('.thumbs-tmp', { recursive: true })
 
@@ -29,7 +29,7 @@ const FRAMES = {
 // Default framing by family (read from the registry table).
 const BY_FAMILY = { puzzle: 'half', runner: 'half' }
 // Reflex games that give each player their own half.
-const HALF = [
+const HALF = new Set([
   'hammer-hit',
   'whack-a-mole',
   'fruit-duel',
@@ -39,7 +39,7 @@ const HALF = [
   'rat-race',
   'disco-battle',
   'knife-thrower',
-]
+])
 const registry = readFileSync('src/registry.ts', 'utf8')
 const familyOf = (id) => {
   const before = registry.slice(0, registry.indexOf(`'${id}'`))
@@ -77,9 +77,7 @@ for (const id of ids) {
   if (existsSync(file) && !force) continue
   const cfg = PER[id] ?? {}
   const { w, h, at } =
-    FRAMES[
-      cfg.frame ?? (HALF.includes(id) ? 'half' : undefined) ?? BY_FAMILY[familyOf(id)] ?? 'band'
-    ]
+    FRAMES[cfg.frame ?? (HALF.has(id) ? 'half' : undefined) ?? BY_FAMILY[familyOf(id)] ?? 'band']
   const png = `.thumbs-tmp/${id}.png`
   const ch = Math.round(w * 0.82)
   // A capture must show play, never the result screen: retry earlier if the game already ended.

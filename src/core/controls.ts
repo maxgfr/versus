@@ -11,8 +11,8 @@ import type { Rect } from './stage.ts'
  * playing.
  */
 
-const inRect = (p: { x: number; y: number }, r: Rect) =>
-  p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h
+const startedIn = (p: Ptr, r: Rect) =>
+  p.x0 >= r.x && p.x0 <= r.x + r.w && p.y0 >= r.y && p.y0 <= r.y + r.h
 
 /** Online, each phone only shows its own player's controls. */
 const rivals = (g: Draw, side: Side) => g.viewer !== null && g.viewer !== side
@@ -30,7 +30,7 @@ export class Joystick {
   baseY: number
   knobX: number
   knobY: number
-  private ptr: number | null = null
+  private ptr: Ptr | null = null
   private botDriven = false
 
   constructor(
@@ -62,18 +62,21 @@ export class Joystick {
 
   update(input: PlayerInput): void {
     if (this.botDriven) return
-    if (this.ptr !== null && !input.held.has(this.ptr)) this.ptr = null
+    if (this.ptr && input.held.get(this.ptr.id) !== this.ptr) this.ptr = null
     if (this.ptr === null) {
       const p = input.downs.find(
-        (d) => inRect(d, this.zone) && (this.lane === undefined || d.lane === this.lane),
+        (d) =>
+          input.held.get(d.id) === d &&
+          startedIn(d, this.zone) &&
+          (this.lane === undefined || d.lane === this.lane),
       )
       if (p) {
-        this.ptr = p.id
-        this.baseX = p.x
-        this.baseY = p.y
+        this.ptr = p
+        this.baseX = p.x0
+        this.baseY = p.y0
       }
     }
-    const p = this.ptr === null ? undefined : input.held.get(this.ptr)
+    const p = this.ptr
     if (!p) {
       this.active = false
       this.x = this.y = 0
@@ -134,7 +137,7 @@ export class Button {
       const rr = (this.r * 1.25) ** 2
       // A quick tap can go down and up between two steps: count presses too.
       for (const p of input.downs) {
-        if ((p.x - this.x) ** 2 + (p.y - this.y) ** 2 <= rr) {
+        if ((p.x0 - this.x) ** 2 + (p.y0 - this.y) ** 2 <= rr) {
           on = true
           break
         }
@@ -239,8 +242,9 @@ export class DragAim {
       this.aim = null
       return
     }
+    if (this.ptr?.cancelled) this.ptr = null
     if (!this.ptr) {
-      const p = input.downs.find((d) => inRect(d, this.zone))
+      const p = input.downs.find((d) => startedIn(d, this.zone))
       if (p) this.ptr = p
     }
     if (!this.ptr) {
@@ -253,10 +257,10 @@ export class DragAim {
     const m = Math.hypot(dx, dy)
     const s: Shot | null =
       m < 1 ? null : { dx: dx / m, dy: dy / m, power: Math.min(1, m / this.maxPull) }
-    if (!input.held.has(p.id)) {
+    if (input.held.get(p.id) !== p) {
       this.ptr = null
       this.aim = null
-      if (s && s.power >= this.minPower) this.shot = s
+      if (!p.cancelled && s && s.power >= this.minPower) this.shot = s
       return
     }
     this.aim = s
@@ -298,7 +302,7 @@ export class TapZone {
   update(input: PlayerInput): void {
     let n = this.botTaps
     this.botTaps = 0
-    for (const p of input.downs) if (inRect(p, this.rect)) n++
+    for (const p of input.downs) if (startedIn(p, this.rect)) n++
     this.hit = n > 0
     this.taps += n
   }

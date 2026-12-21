@@ -16,7 +16,7 @@ Everyone, all ages: families, friends, couples, siblings — two people sitting 
 
 ## Product Purpose
 
-A free arcade of ~114 short two-player mini-games played face to face on one phone. Pick a game, both tap ready, play a round in under two minutes, rematch or switch. Success is "one more game": low friction from launch to play, rules understood in one glance, and a running red-vs-blue score that keeps the rivalry going across games.
+A free arcade of over 120 short two-player mini-games played face to face on one phone. Pick a game, both tap ready, play a round in under two minutes, rematch or switch. Success is "one more game": low friction from launch to play, rules understood in one glance, and a running red-vs-blue score that keeps the rivalry going across games.
 
 ## Positioning
 

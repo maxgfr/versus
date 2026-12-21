@@ -4,7 +4,7 @@ versus is MIT licensed. Every game, rule set, name and picture in it is original
 
 ## Art and sound
 
-- **Pictures** are drawn in code at run time (shapes, gradients, the blob cast) plus the device's own colour emoji. The card images in `src/assets/thumbs/` are captures of the games themselves, produced by `scripts/thumbs.mjs`.
+- **Pictures** are drawn in code at run time (shapes, gradients, the blob cast) plus the device's own colour emoji. The original arcade illustrations in `src/assets/thumbs/` were generated with ImageGen using the [individual cover prompts](docs/card-prompts.md).
 - **Sounds** are synthesised in the browser by `src/core/audio.ts`; there are no audio files.
 
 ## Font

@@ -27,3 +27,16 @@ describe('matches', () => {
     expect(GAMES.every((g) => matches(g, '  '))).toBe(true)
   })
 })
+
+it('has a unique registry row and illustrated cover for every game module', () => {
+  const ids = GAMES.map((g) => g.id).sort()
+  const modules = Object.keys(import.meta.glob('./games/*/index.ts'))
+    .map((p) => p.split('/')[2])
+    .sort()
+  const covers = Object.keys(import.meta.glob('./assets/thumbs/*.webp'))
+    .map((p) => p.split('/').pop()?.replace('.webp', ''))
+    .sort()
+  expect(ids).toEqual(modules)
+  expect(ids).toEqual(covers)
+  expect(new Set(ids).size).toBe(ids.length)
+})

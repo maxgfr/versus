@@ -1,3 +1,4 @@
+import type { Ptr } from '../../core/input.ts'
 import { Button } from '../../core/controls.ts'
 import { BaseGame, STEP, type MatchSpec, type Side } from '../../core/game.ts'
 import { frame, toLocal } from '../../core/frame.ts'
@@ -76,8 +77,8 @@ class Snakes extends BaseGame<State> {
   private ev: Ev[] = []
   private beat = -1
   private went = false
-  /** Swipe anchors per pointer id (host-side input reading only). */
-  private anchors = new Map<number, { x: number; y: number }>()
+  /** Swipe anchors per gesture (host-side input reading only). */
+  private anchors = new WeakMap<Ptr, { x: number; y: number }>()
   // Cosmetic only (not synced): a lean on each turn, seen through the heading.
   private lean: Spring[] = []
   private dirs: number[] = []
@@ -135,7 +136,7 @@ class Snakes extends BaseGame<State> {
     if (roundsStep(s.rounds, this.time, PAUSE)) {
       s.b = newBoard(ctx.teams, this.time)
       this.went = false
-      this.anchors.clear()
+      this.anchors = new WeakMap()
       ctx.audio.play('whoosh')
       return
     }
@@ -210,15 +211,15 @@ class Snakes extends BaseGame<State> {
     for (const side of [0, 1] as Side[]) {
       if (this.isBot(side)) continue
       const inp = ctx.input.player(side)
-      for (const p of inp.ups) this.anchors.delete(p.id)
-      for (const p of inp.held.values()) {
-        let a = this.anchors.get(p.id)
+      // Releases carry the last sample, including swipes between two ticks.
+      for (const p of [...inp.ups, ...inp.held.values()]) {
+        let a = this.anchors.get(p)
         if (!a) {
           const onBtn = s.ctl.some(
             (t) => t.side === side && (p.x0 - t.x) ** 2 + (p.y0 - t.y) ** 2 <= (t.r * 1.25) ** 2,
           )
           a = onBtn ? { x: NaN, y: NaN } : { x: p.x0, y: p.y0 }
-          this.anchors.set(p.id, a)
+          this.anchors.set(p, a)
         }
         if (Number.isNaN(a.x)) continue
         const dx = p.x - a.x

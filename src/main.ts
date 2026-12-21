@@ -70,7 +70,7 @@ async function play(root: HTMLElement, id: string, code?: string): Promise<Clean
     options: mod.options,
     mode: code ? 'online' : ui.local,
     link,
-    ...(pending ? { seed: pending.seed } : {}),
+    ...(pending ? { seed: pending.seed, difficulty: pending.difficulty } : {}),
     ...(pending?.target !== undefined ? { target: pending.target } : {}),
     ...(pending?.options !== undefined ? { chosen: pending.options } : {}),
     ...(demo ? { demo, mode: '1p' as const } : {}),

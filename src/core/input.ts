@@ -14,6 +14,7 @@ export interface Ptr {
   py: number
   /** Game time (s) at press. */
   t0: number
+  cancelled?: boolean
   side: Side
   /** 0 = left half of the world, 1 = right half (2 vs 2 teammates). Fixed at press. */
   lane: 0 | 1
@@ -54,11 +55,20 @@ export class PlayerInput {
     p.y = y
   }
 
-  release(id: number): void {
+  release(id: number, x?: number, y?: number): void {
     const p = this.held.get(id)
     if (!p) return
+    if (x !== undefined && y !== undefined) this.move(id, x, y)
     this.held.delete(id)
     this.ups.push(p)
+  }
+
+  cancel(id: number): void {
+    const p = this.held.get(id)
+    if (!p) return
+    p.cancelled = true
+    this.held.delete(id)
+    this.downs = this.downs.filter((d) => d !== p)
   }
 
   releaseAll(): void {
@@ -83,11 +93,11 @@ export class PlayerInput {
 
   /** Was any press this step inside the rect / circle? */
   pressedIn(x: number, y: number, w: number, h: number): Ptr | undefined {
-    return this.downs.find((p) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h)
+    return this.downs.find((p) => p.x0 >= x && p.x0 <= x + w && p.y0 >= y && p.y0 <= y + h)
   }
 
   pressedNear(x: number, y: number, r: number): Ptr | undefined {
-    return this.downs.find((p) => (p.x - x) ** 2 + (p.y - y) ** 2 <= r * r)
+    return this.downs.find((p) => (p.x0 - x) ** 2 + (p.y0 - y) ** 2 <= r * r)
   }
 
   /** Called after each fixed step. */
@@ -112,7 +122,7 @@ export class Input {
   /** Override routing for local 2P. Return null to ignore the touch. */
   assign: ((x: number, y: number) => Side | null) | null = null
   /** Called for every local pointer event (the online guest forwards these). */
-  tap: ((kind: 'd' | 'm' | 'u', id: number, x: number, y: number) => void) | null = null
+  tap: ((kind: 'd' | 'm' | 'u' | 'c', id: number, x: number, y: number) => void) | null = null
   /** When false, local events are only forwarded through `tap` (online guest). */
   applyLocal = true
   private owners = new Map<number, Side>()
@@ -159,13 +169,14 @@ export class Input {
   }
 
   /** Inject a remote event (online host receiving the guest's touches). */
-  remote(side: Side, kind: 'd' | 'm' | 'u', id: number, x: number, y: number): void {
+  remote(side: Side, kind: 'd' | 'm' | 'u' | 'c', id: number, x: number, y: number): void {
     const pi = this.players[side]
     // Remote ids live in their own range so they never collide with local ones.
     const rid = 1_000_000 + id
     if (kind === 'd') pi.press(rid, x, y)
     else if (kind === 'm') pi.move(rid, x, y)
-    else pi.release(rid)
+    else if (kind === 'u') pi.release(rid, x, y)
+    else pi.cancel(rid)
   }
 
   private route(x: number, y: number): Side | null {
@@ -184,7 +195,10 @@ export class Input {
       // Synthetic events (tests) have no capturable pointer.
     }
     this.tap?.('d', e.pointerId, x, y)
-    if (!this.applyLocal) return
+    if (!this.applyLocal) {
+      this.owners.set(e.pointerId, this.local)
+      return
+    }
     const side = this.route(clamp(x, 0, W), clamp(y, 0, H))
     if (side === null) return
     this.owners.set(e.pointerId, side)
@@ -193,21 +207,23 @@ export class Input {
 
   private onMove = (e: PointerEvent): void => {
     const side = this.owners.get(e.pointerId)
-    const forwarding = this.tap !== null && !this.applyLocal
-    if (side === undefined && !forwarding) return
+    if (side === undefined) return
     // Coalesced events would be nicer for drawing, but the last position is all a fixed step needs.
     const { x, y } = this.stage.toWorld(e.clientX, e.clientY)
     this.tap?.('m', e.pointerId, x, y)
-    if (side !== undefined) this.players[side].move(e.pointerId, x, y)
+    if (this.applyLocal) this.players[side].move(e.pointerId, x, y)
   }
 
   private onUp = (e: PointerEvent): void => {
     const side = this.owners.get(e.pointerId)
-    const { x, y } = this.stage.toWorld(e.clientX, e.clientY)
-    this.tap?.('u', e.pointerId, x, y)
     if (side === undefined) return
     this.owners.delete(e.pointerId)
-    this.players[side].release(e.pointerId)
+    const { x, y } = this.stage.toWorld(e.clientX, e.clientY)
+    const cancelled = e.type !== 'pointerup'
+    this.tap?.(cancelled ? 'c' : 'u', e.pointerId, x, y)
+    if (!this.applyLocal) return
+    if (cancelled) this.players[side].cancel(e.pointerId)
+    else this.players[side].release(e.pointerId, x, y)
   }
 }
 

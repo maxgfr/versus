@@ -10,8 +10,7 @@ import { segmented } from './settings.ts'
 
 interface Cup {
   games: GameMeta[]
-  results: (Result['winner'] | null)[]
-  at: number
+  results: Result['winner'][]
 }
 
 let cup: Cup | null = null
@@ -58,7 +57,7 @@ export function tournament(root: HTMLElement): () => void {
         'Start',
       )
       onTap(start, () => {
-        cup = { games: draw(length), results: [], at: 0 }
+        cup = { games: draw(length), results: [] }
         render()
       })
       page.replaceChildren(
@@ -87,13 +86,14 @@ export function tournament(root: HTMLElement): () => void {
       return
     }
     const c = cup
+    const at = c.results.length
     const [r, b] = tally(c)
-    const done = c.at >= c.games.length || r > c.games.length / 2 || b > c.games.length / 2
+    const done = at >= c.games.length || r > c.games.length / 2 || b > c.games.length / 2
     const list = h(
       'ol.t-list',
       ...c.games.map((g, i) =>
         h(
-          `li${i === c.at && !done ? '.now' : ''}`,
+          `li${i === at && !done ? '.now' : ''}`,
           h('span.g', { 'aria-hidden': 'true' }, g.glyph),
           h('span.grow', g.name),
           c.results[i] === undefined
@@ -145,11 +145,11 @@ export function tournament(root: HTMLElement): () => void {
       'button.btn.big.tile.live',
       { style: { width: '100%' } },
       icon('play'),
-      `Play ${c.games[c.at]?.name ?? ''}`,
+      `Play ${c.games[at]?.name ?? ''}`,
     )
     onTap(next, () => void play())
     page.replaceChildren(
-      h('header.page-head', back, h('h1', `Game ${c.at + 1} of ${c.games.length}`)),
+      h('header.page-head', back, h('h1', `Game ${at + 1} of ${c.games.length}`)),
       standings,
       list,
       next,
@@ -158,9 +158,12 @@ export function tournament(root: HTMLElement): () => void {
 
   const play = async () => {
     const c = cup
-    const meta = c?.games[c.at]
-    if (!c || !meta) return
+    if (!c || session) return
+    const at = c.results.length
+    const meta = c.games[at]
+    if (!meta) return
     const mod = await loadGame(meta.id)
+    if (!page.isConnected || c !== cup || session) return
     page.replaceChildren()
     session = new Session(page, {
       meta,
@@ -169,15 +172,13 @@ export function tournament(root: HTMLElement): () => void {
       options: mod.options,
       mode: '2p',
       link: null,
-      banner: `Game ${c.at + 1} of ${c.games.length}`,
-      onExit: () => render(),
+      banner: `Game ${at + 1} of ${c.games.length}`,
+      // A completed game counts even if someone leaves from its result screen.
+      onExit: () => (c.results.length > at ? go('/') : render()),
       onResult: (res) => {
-        c.results[c.at] = res.winner
+        c.results.push(res.winner)
       },
-      onNext: () => {
-        c.at++
-        render()
-      },
+      onNext: render,
     })
   }
 

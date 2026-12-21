@@ -1,3 +1,4 @@
+import type { Difficulty } from '../core/game.ts'
 import { Link, newCode, type Role } from '../core/net/link.ts'
 import { audio } from '../core/audio.ts'
 import { forgetRooms, type RecentRoom, rememberRoom, store } from '../core/store.ts'
@@ -17,7 +18,12 @@ import { toast } from './toast.ts'
  */
 
 /** Guests follow the host: when the host starts a round, jump into that game. */
-export type Pending = { seed: number; target?: number; options?: Record<string, string> }
+export type Pending = {
+  seed: number
+  difficulty?: Difficulty
+  target?: number
+  options?: Record<string, string>
+}
 let pending: Pending | undefined
 
 export function takePending(): Pending | undefined {
@@ -65,6 +71,7 @@ function connect(code: string, role: Role): Link {
       const path = `${roomPath(code)}/play/${r.id}`
       if (location.hash === `#${path}`) return
       pending = { seed: r.seed }
+      if (r.difficulty) pending.difficulty = r.difficulty
       if (r.target !== undefined) pending.target = r.target
       if (r.options !== undefined) pending.options = r.options
       go(path)

@@ -54,7 +54,7 @@ function shotFromSwipe(pts: readonly { x: number; y: number }[], steps: number):
   const secs = Math.max(1, steps) / 60
   const power = Math.max(0.2, Math.min(1, dist / secs / 2000))
   const mid = pts[Math.floor(pts.length / 2)] ?? a
-  const curl = Math.max(-1, Math.min(1, (b.x - mid.x - (mid.x - a.x)) / 120))
+  const curl = pts.length < 3 ? 0 : Math.max(-1, Math.min(1, (b.x - mid.x - (mid.x - a.x)) / 120))
   return { dx: vx / dist, dy: vy / dist, power, curl }
 }
 
@@ -145,12 +145,13 @@ class Penalties extends BaseGame<State> {
   /** The swipe in progress, read from the shooter's pointer; returns the shot when released. */
   private readSwipe(side: Side): Shot | null {
     const p = this.ctx.input.player(side)
-    const sw = this.swipe
-    if (!sw) {
-      const d = p.downs.find((q) => (side === 0 ? q.y > MID : q.y < MID))
-      if (d) this.swipe = { id: d.id, pts: [{ x: d.x, y: d.y }], steps: 0 }
-      return null
+    if (!this.swipe) {
+      const d = p.downs.find((q) => (side === 0 ? q.y0 > MID : q.y0 < MID))
+      if (!d) return null
+      this.swipe = { id: d.id, pts: [{ x: d.x0, y: d.y0 }], steps: 0 }
     }
+    // A quick swipe may already have ended before this tick.
+    const sw = this.swipe
     const cur = p.held.get(sw.id)
     if (cur) {
       sw.steps++

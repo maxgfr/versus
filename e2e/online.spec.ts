@@ -159,6 +159,8 @@ test('online has its own address, and leaving it leaves the room', async ({ brow
   const host = await open()
   const guest = await open()
   await host.goto('./#/')
+  await expect(host.locator('.card[data-id="freestyle"]')).toBeVisible()
+  const localCount = await host.locator('.card').count()
   await host.getByRole('button', { name: 'Online' }).click()
   await expect(host).toHaveURL(/#\/online$/)
   await host.getByRole('button', { name: 'Create a room' }).click()
@@ -169,7 +171,8 @@ test('online has its own address, and leaving it leaves the room', async ({ brow
   // The address bar is the invite.
   await guest.goto(`./#/online/${code}`)
   await expect(host.locator('.online-banner')).toBeVisible({ timeout: 60_000 })
-  await expect(host.locator('.card')).toHaveCount(115)
+  await expect(host.locator('.card[data-id="freestyle"]')).toHaveCount(0)
+  await expect(host.locator('.card')).toHaveCount(localCount - 1)
   // A game opens under the room's address on both phones.
   await host.locator('.card[data-id="air-hockey"]').click()
   await expect(host).toHaveURL(new RegExp(`#/online/${code}/play/air-hockey$`))
@@ -266,4 +269,66 @@ test('the guest picks a game too, and a host that reloads mid-game is pulled bac
   await guest.locator('.ready-btn').click()
   await expect(guest.locator('.overlay.ready')).toBeHidden({ timeout: 10_000 })
   await expect(host.locator('.overlay.ready')).toBeHidden({ timeout: 10_000 })
+})
+
+test('both phones play the same maze despite different local difficulties', async ({ browser }) => {
+  test.setTimeout(120000)
+  const open = async (difficulty: string) => {
+    const ctx = await browser.newContext({
+      hasTouch: true,
+      viewport: { width: 400, height: 720 },
+      deviceScaleFactor: 1,
+    })
+    await ctx.addInitScript(
+      (d) => localStorage.setItem('versus:v1', JSON.stringify({ settings: { difficulty: d } })),
+      difficulty,
+    )
+    return ctx.newPage()
+  }
+  const host = await open('hard'),
+    guest = await open('easy')
+  await host.goto('./#/online')
+  await host.getByRole('button', { name: 'Create a room' }).click()
+  await expect(host.locator('.code span')).toHaveCount(4)
+  const code = (await host.locator('.code span').allTextContents()).join('')
+  await guest.goto('./#/online/' + code)
+  await expect(host.locator('.online-banner:not(.waiting)')).toBeVisible({ timeout: 60000 })
+  await host.locator('.card[data-id="maze-paint"]').click()
+  // The host chooses the board, even on a restart while paused.
+  for (let i = 0; i < 2; i++) {
+    for (const page of [host, guest])
+      await expect(page.locator('.ready-btn')).toBeVisible({ timeout: 12000 })
+    for (const page of [host, guest]) await page.locator('.ready-btn').click()
+    for (const page of [host, guest])
+      await page.waitForFunction(() => !document.querySelector('.ready,.count'))
+    await host.waitForTimeout(1200)
+    // The lower board faces each player. Sample the centres of hard's 6x6 cells
+    // and compare unpainted floor positions, ignoring player colours and FX.
+    const floors = async (page: Page) =>
+      page.evaluate(() => {
+        const canvas = document.querySelector<HTMLCanvasElement>('.stage')!
+        const ctx = canvas.getContext('2d')!
+        return Array.from({ length: 36 }, (_, k) => {
+          const x = 260 + (k % 6) * 96
+          const y = 900 + 230 + Math.floor(k / 6) * 96
+          const [r, g] = ctx.getImageData(
+            (x * canvas.width) / 1000,
+            (y * canvas.height) / 1800,
+            1,
+            1,
+          ).data
+          return r! > 210 && g! > 200
+        })
+      })
+    const expected = await floors(host)
+    expect(expected).toContain(true)
+    expect(expected).toContain(false)
+    expect(await floors(guest)).toEqual(expected)
+    if (i === 0) {
+      await host.getByRole('button', { name: 'Pause' }).click()
+      await expect(guest.getByRole('button', { name: 'Resume' })).toBeVisible()
+      await host.getByRole('button', { name: 'Restart' }).click()
+      await expect(guest.getByRole('button', { name: 'Resume' })).toBeHidden()
+    }
+  }
 })

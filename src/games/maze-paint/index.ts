@@ -1,3 +1,4 @@
+import type { Ptr } from '../../core/input.ts'
 import { type MatchSpec, type Side, STEP } from '../../core/game.ts'
 import { banner, pips } from '../../core/hud.ts'
 import type { Draw } from '../../core/render/draw.ts'
@@ -154,8 +155,8 @@ class MazePaint extends PuzzleRace<State> {
   /** The round whose levels `levels` holds. */
   private loaded = -1
   private pilots: [Pilot | null, Pilot | null] = [null, null]
-  /** Swipe anchors per pointer id, in panel-local units (host only: it is input, not state). */
-  private anchors: [Map<number, Anchor>, Map<number, Anchor>] = [new Map(), new Map()]
+  /** Each press owns an anchor, even when a pointer id is reused after cancellation. */
+  private anchors = new WeakMap<Ptr, Anchor>()
   /** Newly painted tiles already given their splash, per side (cosmetic). */
   private splashed: [number, number] = [0, 0]
   /** Sub-step time for smooth motion between fixed steps (cosmetic). */
@@ -197,7 +198,7 @@ class MazePaint extends PuzzleRace<State> {
   override restore(snap: unknown): void {
     super.restore(snap)
     if (this.loaded !== this.s.round) this.load(this.s.round)
-    this.anchors = [new Map(), new Map()]
+    this.anchors = new WeakMap()
   }
 
   /** Clocks count from the round's start and stop when the round is won. */
@@ -293,7 +294,7 @@ class MazePaint extends PuzzleRace<State> {
     s.panels = [fresh(first, 0, this.time), fresh(first, 0, this.time)]
     this.pilots = [null, null]
     this.splashed = [0, 0]
-    this.anchors = [new Map(), new Map()]
+    this.anchors = new WeakMap()
     this.ctx.audio.play('count')
   }
 
@@ -377,13 +378,13 @@ class MazePaint extends PuzzleRace<State> {
   private readSwipes(side: Side): void {
     const f = this.frames[side]
     const inp = this.ctx.input.player(side)
-    const anchors = this.anchors[side]
-    const check = (id: number, x: number, y: number, x0: number, y0: number): void => {
-      let a = anchors.get(id)
+    const check = (p: Ptr): void => {
+      const { x, y, x0, y0 } = p
+      let a = this.anchors.get(p)
       if (!a) {
         const l = toLocal(f, x0, y0)
         a = { x: l.x, y: l.y, t: this.time, fired: -1 }
-        anchors.set(id, a)
+        this.anchors.set(p, a)
       }
       const b = toLocal(f, x, y)
       const dx = b.x - a.x
@@ -403,11 +404,8 @@ class MazePaint extends PuzzleRace<State> {
       a.fired = d
       this.swipe(side, d, power)
     }
-    for (const p of inp.held.values()) check(p.id, p.x, p.y, p.x0, p.y0)
-    for (const up of inp.ups) {
-      check(up.id, up.x, up.y, up.x0, up.y0)
-      anchors.delete(up.id)
-    }
+    for (const p of inp.ups) check(p)
+    for (const p of inp.held.values()) check(p)
   }
 
   private swipe(side: Side, d: number, power: number): void {

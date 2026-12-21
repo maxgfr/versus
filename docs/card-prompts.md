@@ -1,0 +1,132 @@
+# Arcade covers
+
+Combine the following shared ImageGen prompt with the scene for each game. One image per game. Save the selected covers as 480 × 394 WebP files in `src/assets/thumbs/`.
+
+Create a single polished full bleed original arcade game cover illustration for a family-friendly mini game. Almost square landscape 1.22:1 crop, central action kept safe inside middle 75%, corners clear. Premium stylized chunky 3D toy diorama, dynamic close-up, glossy rounded bevels, bold readable silhouette, luminous edge highlights, deep indigo backdrop with soft arena spotlights, warm yellow sparks, vivid coral red versus electric blue, dramatic lighting, crisp detail and rich contrast at small mobile thumbnail size. No typography, letters, labels, UI, borders, brand marks or franchise characters. Subject:
+
+- **ping-pong** — A bright red ping pong paddle whacking a glowing white table tennis ball over a taut net towards a blue paddle, a curved motion trail and energetic impact flare.
+- **hex-bridge** — A chain of red hexagonal stepping stones connecting islands over a miniature glowing honeycomb board of blue tiles
+- **risk-roll** — A tumbling red six sided die about to land on one pip above a tall tottering tower of gold coins
+- **spot-the-change** — A magnifying glass revealing a shiny yellow lemon among a neat grid of red apple picture cards
+- **bank-shot** — A glowing white ball ricocheting off a golden rail toward a bullseye with a luminous V trail
+- **fuse-frenzy** — Bright yellow pliers about to snip one of four colorful cables on a ticking round toy fuse box
+- **crown-chase** — A cheeky round red jelly racer wearing a huge gold crown escaping from a square blue jelly, speed streaks
+- **sky-glider** — A red delta glider soaring through a swirling turquoise updraft between purple cliffs at sunset
+- **balance-drop** — Unequal colorful metal weights tipping a golden balance plank on a triangular fulcrum
+- **circuit-rush** — A lit yellow bulb on teal circuit tiles with copper elbow connectors rotated into place
+- **air-hockey** — Red air hockey striker deflects a black puck on a perforated luminous white table, blue striker opposite
+- **animal-stack** — A wobbling stack of cute cube animals, giraffe above elephant above pink pig
+- **archery** — A red feathered arrow hitting a round striped outdoor archery target with a curved bow in foreground
+- **archery-master** — A red apple perched on top of a wooden practice dummy, an arrow slicing the apple
+- **backgammon** — Ivory and red checkers stacked along long alternating triangular points on a wood backgammon board with two dice
+- **ball-run** — Prismatic shiny glass ball rolling through a twisting neon panel tunnel avoiding missing tiles
+- **ballgames-physics** — Two floppy red and blue jointed toy figures doing a mid-air bicycle kick at a giant soccer ball
+- **basket-ball** — Orange basketball swishing through a red hoop, white net flexing
+- **beach-ball** — Striped colorful inflatable beach ball soaring over volleyball net on sand with a palm tree
+- **blocks** — L shaped and T shaped bright gummy polyominoes about to fill a row on a dark square grid
+- **bowling** — Large blue bowling ball smashing white pins with red bands
+- **brainrot-stack** — A surreal stack of a stone island statue head, a banana with sunglasses, a sneaker with eyes on a circus pedestal
+- **brick-blast** — A fiery silver ball smashing rows of chunky multicolored brick tiles into shards above a red paddle
+- **broken-tiles** — A startled round red jelly mascot leaping off a collapsing mosaic of ice tiles over a chasm
+- **cannon-duel** — Two toy castle turrets firing round cannonballs at each other across rolling hills
+- **carrom** — An ivory flat striker colliding with small black and red wooden carrom discs beside a corner pocket on a polished square board
+- **checkers** — Crowned two-layer red checker jumping over blue draughts pieces on a checkered board
+- **chess** — Red sculpted chess knight facing a blue royal king on a chessboard
+- **chicken-jump** — A chunky white chicken jumping over a log in a grassy obstacle course
+- **color-wars** — A cluster of red glowing orbs bursting into neighboring blue orb groups on a square board
+- **cornhole** — Red stitched beanbag plunging halfway into the hole of a slanted wooden lawn game board
+- **crabby-volley** — Smiling red crab with outstretched claws volleying a ball over a beach net
+- **crash-it** — Red toy monster truck bursting through a yellow construction barricade, flying bricks
+- **cup-pong** — An orange table tennis ball bouncing into a triangle of red and blue party cups with water splash
+- **darts** — Three chunky blue finned darts clustered in the bullseye of a dartboard without numbers
+- **disco-battle** — A mirror disco ball over glowing four directional arrow floor buttons, funky light beams
+- **dots-and-boxes** — Yellow pencil connecting the last two raised dots to close one red square on a dotted board
+- **dung-battle** — Two shiny green and purple horned beetles rolling giant mud balls on a leafy jungle floor
+- **explosive-festival** — A joyful miniature night festival with star-shaped golden and turquoise fireworks blooming over a colorful wooden crate full of curled party streamers and bright confetti on a tiled toy plaza, celebratory mood.
+- **fatal-knights** — Two small armored jousting knights with red and blue plumes charging with wooden lances and shields
+- **find-match** — Two overlapping round white playing cards with different small fruit symbols and one matching golden star on both
+- **flag-quiz** — Three small waving national flags of Japan France and Brazil around a miniature globe
+- **flappy-jump** — A baby kangaroo bouncing between floating spring platforms high in the clouds
+- **four-in-a-row** — A yellow vertical board of circular holes with four shiny red discs aligned diagonally among blue discs
+- **freestyle** — Crossed red and blue microphones with rhythmic sound waves and musical notes
+- **frogs-fight** — Two energetic green frogs with team headbands leaping between lily pads splashing pond water
+- **frozen-penguins** — Two cute rival penguins belly sliding against each other on a small iceberg
+- **fruit-duel** — A watermelon cut in midair with strawberry halves and juicy spray, bright slicing arc
+- **fruit-merge** — Two little smiling cherries merging in a transparent jar of colorful round fruit, giant orange
+- **golf** — Silver golf club swinging through grass, white dimpled ball launched over rolling hills
+- **golf-football** — Brown oval American football soaring between tall bright yellow goal posts
+- **gravity-run** — A red round running toy on the ceiling above a blue square running toy on the floor, upside down gravity, magnetic field
+- **guard-and-thief** — A cute masked raccoon burglar fleeing a flashlight beam carrying a gold coin bag
+- **guess-the-person** — Freestanding tiles with different friendly toy faces wearing varied glasses hats and mustaches, one highlighted portrait
+- **hammer-hit** — Giant red carnival mallet hitting a strength tester plate, gold bell ringing
+- **hand-slap** — A red padded cartoon mitten narrowly missing a retreating blue mitten, comic impact star
+- **happy-birds** — A cute little blue bird with orange beak flapping between floating rock pillars
+- **happy-hippos** — Red and blue toy hippos with open mouths chomping colorful marbles
+- **hot-potato** — A frantic glowing baked potato with flames tossed between two toy mittens
+- **ice-curling** — A red handled granite curling stone crashing into a blue handled stone on concentric rings of ice, flying ice chips
+- **king-of-the-hill** — Two rival ball mascots bumping on a raised circular podium marked with a crown
+- **knife-thrower** — Toy throwing knives embedded around the edge of a spinning cut wooden log
+- **light-fingers** — A small gloved hand stealing a giant aqua diamond under a sleepy spotlight
+- **ludo** — Bright red blue green and yellow pawn tokens racing on a cross shaped square path board beside a die
+- **lumber-jack** — A cheerful bearded toy lumberjack chopping a pine tree trunk, chips flying
+- **mancala** — Polished colorful glass seeds spilling between carved oval hollows on a wooden mancala board
+- **math-quiz** — Floating golden plus and minus signs, bright red multiplication and blue division symbols around a toy calculator
+- **maze-paint** — A shiny red ball leaving a thick red trail around the corners of a white miniature labyrinth
+- **memory** — A matching pair of star picture cards turning over on a grid of face down blue cards
+- **mini-golf** — A white ball rolling through a miniature striped windmill obstacle on a curved putting green
+- **mini-soccer** — Toy red and blue soccer player figures kicking a ball on a miniature soccer pitch
+- **money-grabber** — Flurry of flying green play money and gold coins falling into an open red pouch
+- **neon-snake** — Two cute glowing segmented tube snakes with eyes winding towards a red apple on a neon grid
+- **number-match** — Pairs of matching colorful numbered tiles showing bold single digits 3 and 7 breaking apart in a puzzle grid
+- **nuts-and-bolts** — Chunky bright hex nuts spinning onto two upright threaded steel bolts, sorted by color
+- **paint-fight** — Wide red and blue paint rollers colliding in a splash of thick paint across square floor tiles
+- **penalty-kicks** — Goalkeeper gloves diving for a black and white soccer ball inches from the goal net
+- **pinball** — Chrome pinball between bright mechanical flippers with star bumpers and neon ramps
+- **piranha-rush** — A frantic small fish escaping a swarm of red cartoon piranhas with goofy teeth
+- **pizza-memory** — A fresh round pizza with mushrooms pepperoni olives and peppers falling into place
+- **pool** — A black billiard eight ball and white cue ball colliding on green felt, wooden cue in foreground
+- **pop-it** — A rainbow silicone bubble popping toy with one deep pressed round dimple, little pop stars
+- **pull-the-rope** — Red and blue round toy mascots straining to pull opposite ends of a knotted rope with a yellow ribbon
+- **racing-cars** — Two sleek red and blue open wheel racing cars drifting side by side at a checkered finish
+- **rat-race** — Two athletic cartoon rats sprinting on a running track chasing a wedge of cheese
+- **reflex-race** — A giant yellow lightning bolt over two spring-loaded buzzing arcade buttons
+- **reversi** — A black and white two sided disc flipping in midair above rows of flat black and white counters on a green square grid
+- **road-dodge** — Red sporty compact car swerving between oncoming vans on a neon highway
+- **robot-arena** — Two cute fierce rival boxy wheeled robots dueling with electric sparks on metal arena floor
+- **sea-battle** — A toy steel battleship on a miniature blue ocean coordinate grid, red hit pegs and splash
+- **ship-battle** — Two wooden sailboats with billowing red and blue sails firing toy cannonballs over waves
+- **shuriken-bamboo** — A spinning silver ninja star slicing tall green bamboo stalks with leaves flying
+- **shut-the-box** — Wooden hinged game box with a row of numbered flaps tipping shut above two dice
+- **sliding-puzzle** — A raised sliding tile puzzle forming a picture of a star with a single missing square and one tile moving into place
+- **sling-puck** — A stretched red elastic band launching a wooden puck through a narrow gap in a wooden divider
+- **slot-cars** — Two tiny toy racing cars locked into grooved black tracks on a steep banked curve, slot rails visible
+- **snakes** — Two comet like lights with angular red and blue solid ribbon trails creating a maze on a dark grid
+- **snakes-and-ladders** — A cheerful green snake wrapped around a wooden ladder on a colorful winding board game path with die
+- **soccer-pool** — Flat glossy team discs with stars hitting a soccer ball toward the goal on a green tabletop with billiard cushions
+- **solitaire** — A descending fan of playing cards with red hearts and black spades being sorted into piles on green felt
+- **spike-attacks** — A startled bright red round squishy jelly orb mascot with tiny eyebrows and a surprised face, smooth and limbless, leaping over a rising row of polished silver conical floor spikes on a checkerboard, a blue square jelly surprised in the background.
+- **spin-war** — Two spinning battle tops with serrated golden rims clashing in a curved bowl
+- **stampede** — A herd of fluffy stampeding bison charging through orange dust clouds
+- **star-catcher** — A small red woven basket catching a shower of smiling gold stars
+- **sticky-tongues** — A bright green frog shooting a stretchy pink tongue toward a surprised fly
+- **sudoku** — A golden pencil filling in a miniature sudoku puzzle with bright raised single digit tiles
+- **sumo** — Two round cartoon sumo wrestlers in red and blue belts pushing in a straw ring
+- **sword-thrower** — A toy silver sword flying point first toward a spinning round blue shield decorated with a star
+- **tanks** — Two squat red and blue toy tanks firing bouncing glowing projectiles among chunky walls
+- **tap-match** — Three identical cherry mahjong tiles popping out of a layered pile of ivory fruit tiles
+- **target-practice** — A cork shooting gallery with colorful star shaped pop up targets and a red bullseye
+- **taxi-race** — Yellow checker striped taxi drifting through a miniature city toward a floating location pin
+- **tennis** — Blue and red tennis rackets clashing over a bright fuzzy yellow tennis ball and green court
+- **the-last-sashimi** — Two pairs of chopsticks grabbing the last fat slice of salmon sashimi on a ceramic dish
+- **throw** — Round sporty mascot winding up to hurl a bright yellow softball over a long field with distance markers
+- **tic-tac-toe** — A glossy red X and blue O on a clear chunky three by three tic tac toe board
+- **traffic-jam** — A glowing traffic light over a bustling crossroads of red and blue toy cars about to cross
+- **triple** — Three floating white cards with matching stylized purple diamond symbols, one two and three diamonds respectively
+- **ultimate-tic-tac-toe** — A big red X spanning nine smaller recessed mini tic tac toe boards tiled into a three by three square
+- **unfair-fishing** — A bent fishing rod pulling up a comically huge struggling orange fish in a splash
+- **water-game** — A translucent aqua water tank with colorful floating rings rising onto upright pegs in streams of bubbles
+- **whack-a-mole** — A smiling brown mole popping out of a grassy hole beside a soft red mallet
+- **wheelie** — A tiny helmeted rider on a stunt motorcycle balancing on its rear wheel, raised front tire
+- **wrestle** — Two floppy red and blue jointed toy wrestlers tumbling together on a padded mat
+- **yazy** — Five small dice bouncing out of a red dice cup, tiny tally sheet on felt
+- **yazy-classic** — A row of five ivory dice showing matching six pips beside a long paper scorecard and golden pencil

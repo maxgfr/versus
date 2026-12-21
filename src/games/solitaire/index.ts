@@ -310,7 +310,8 @@ class Solitaire extends PuzzleRace<State> {
       dr.y = ny
       if (Math.hypot(p.x - dr.sx, p.y - dr.sy) > TAP_SLOP) dr.moved = true
     }
-    if (!held) this.release(side, tv)
+    if (!ptr) b.drag = null
+    else if (!held) this.release(side, tv)
   }
 
   /** The finger let go of the dragged card(s): drop, fling or snap back. */

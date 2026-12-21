@@ -12,7 +12,7 @@ const W = 320
 const H = 262
 const urls = new Map<string, string>()
 
-// Real captures of each game in action (scripts/thumbs.mjs). Only their URLs
+// Original illustrated covers (docs/card-prompts.md). Only their URLs
 // are bundled; the images load lazily as cards scroll into view.
 const captures = import.meta.glob<string>('../assets/thumbs/*.webp', {
   eager: true,

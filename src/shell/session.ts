@@ -1,8 +1,10 @@
+import type { Pending } from './online.ts'
 import { audio } from '../core/audio.ts'
 import { Fx, type FxCmd } from '../core/fx/fx.ts'
 import {
   matchLabel,
   optionValues,
+  type Difficulty,
   type Game,
   type GameContext,
   type GameFactory,
@@ -36,6 +38,7 @@ export interface SessionOpts {
   link: Link | null
   /** Guest only: the seed the host sent with the round. */
   seed?: number
+  difficulty?: Difficulty | undefined
   /** Called when the players leave (menu / quit). */
   onExit: () => void
   /** Tournament hook: a result was reached. When set, the result screen offers "Next". */
@@ -89,6 +92,7 @@ export class Session {
   private disposed = false
   /** Match length (see MatchSpec); 0 when the game has no setting. */
   private target = 0
+  private difficulty: Difficulty = 'normal'
   /** Game settings (see OptionSpec), by option id; empty when the game has none. */
   private chosen: Record<string, string> = {}
 
@@ -141,6 +145,8 @@ export class Session {
   // ---------- rounds ----------
 
   private newRound(seed?: number): void {
+    if (this.paused) this.closePause()
+    this.difficulty = this.guest ? (this.o.difficulty ?? 'normal') : store.settings.difficulty
     this.game?.destroy()
     this.input?.detach()
     this.fx.clear()
@@ -164,7 +170,7 @@ export class Session {
       audio,
       rng: new Rng(s),
       mode: this.o.mode,
-      difficulty: store.settings.difficulty,
+      difficulty: this.difficulty,
       bots: this.o.demo ? [true, true] : [false, this.o.mode === '1p' && this.o.meta.ai],
       teams: this.teams && this.o.mode === '2p',
       names: this.names(),
@@ -239,6 +245,7 @@ export class Session {
     this.o.link?.send('round', {
       id: this.o.meta.id,
       seed: this.seed,
+      difficulty: this.difficulty,
       target: this.target,
       options: this.chosen,
     })
@@ -255,8 +262,8 @@ export class Session {
     const on = (t: string, fn: (d: unknown) => void) => this.offs.push(link.on(t, fn))
     if (this.host) {
       on('in', (d) => {
-        const [k, id, x, y] = d as ['d' | 'm' | 'u', number, number, number]
-        this.input.remote(1, k, id, x, y)
+        const [k, id, x, y] = d as ['d' | 'm' | 'u' | 'c', number, number, number]
+        if (this.phase === 'play' && !this.paused) this.input.remote(1, k, id, x, y)
       })
       on('ready', () => this.markReady(1))
       on('rematch', () => this.rematch())
@@ -266,15 +273,11 @@ export class Session {
       })
     } else {
       on('round', (d) => {
-        const r = d as {
-          id: string
-          seed: number
-          target?: number
-          options?: Record<string, string>
-        }
+        const r = d as Pending & { id: string }
         if (r.id !== this.o.meta.id) return
         if (typeof r.target === 'number') this.target = r.target
         if (this.o.options && r.options) this.chosen = optionValues(this.o.options, r.options)
+        this.o.difficulty = r.difficulty
         this.newRound(r.seed)
       })
       on('ready', () => this.markReady(0))
@@ -368,12 +371,23 @@ export class Session {
             h('p.ready-rules', 'Just you and the game, no rival.'),
           )
         } else {
-          const rec = store.records[m.id]
+          const points = m.id === 'blocks' || m.id === 'fruit-merge'
+          const recordId =
+            m.id === 'maze-paint' && this.difficulty !== 'normal'
+              ? m.id + '-' + this.difficulty
+              : m.id
+          const rec = store.records[recordId]
           half.append(
-            h('span.ready-team', { style: { color: 'var(--ink-6)' } }, 'Solo time trial'),
+            h(
+              'span.ready-team',
+              { style: { color: 'var(--ink-6)' } },
+              points ? 'Solo high score' : 'Solo time trial',
+            ),
             h(
               'p.ready-rules',
-              rec === undefined ? 'Set your first record.' : `Your best: ${fmtRecord(rec)}`,
+              rec === undefined
+                ? 'Set your first record.'
+                : `Your best: ${points ? rec + ' pts' : fmtRecord(rec)}`,
             ),
           )
         }
@@ -579,8 +593,10 @@ export class Session {
     if (mode !== '1p' && !this.o.demo && r.winner !== 'draw') {
       store.score[r.winner]++
     }
-    store.plays[this.o.meta.id] = (store.plays[this.o.meta.id] ?? 0) + 1
-    save()
+    if (!this.o.demo) {
+      store.plays[this.o.meta.id] = (store.plays[this.o.meta.id] ?? 0) + 1
+      save()
+    }
     this.o.onResult?.(r)
     this.fx.confetti(r.winner === 'draw' ? undefined : r.winner)
     if (r.winner !== 'draw' && mode === '1p' && r.winner === 1 && this.o.meta.ai) audio.play('lose')
@@ -639,6 +655,11 @@ export class Session {
       return
     }
     if (this.paused) return
+    // A guest may lift a finger during pause, when no network input is sent.
+    for (const player of this.input.players) {
+      for (const id of player.held.keys()) player.cancel(id)
+      player.endStep()
+    }
     this.paused = true
     this.loop.paused = true
     if (notify && this.o.mode === 'online') this.o.link?.send('pause')

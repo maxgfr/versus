@@ -47,6 +47,13 @@ type Row = [id: string, name: string, glyph: string, rules: string, flags?: stri
 // u = side view (see GameMeta.upright).
 const TABLE: Record<Family, Row[]> = {
   board: [
+    [
+      'hex-bridge',
+      'Hex Bridge',
+      '🌉',
+      'Take turns claiming hexagons. Connect the two edges of your colour with an unbroken path.',
+      'n',
+    ],
     ['tic-tac-toe', 'Tic Tac Toe', '❌', 'Take turns placing your mark. Three in a row wins.'],
     [
       'ultimate-tic-tac-toe',
@@ -106,6 +113,13 @@ const TABLE: Record<Family, Row[]> = {
   ],
   dice: [
     [
+      'risk-roll',
+      'Risk Roll',
+      '🎲',
+      'Roll to grow your pot or bank it to end your turn. A one wipes your pot. Ten rolls bank automatically.',
+      'n',
+    ],
+    [
       'backgammon',
       'Backgammon',
       '🎲',
@@ -143,6 +157,13 @@ const TABLE: Record<Family, Row[]> = {
     ],
   ],
   cards: [
+    [
+      'spot-the-change',
+      'Spot the Change',
+      '🔎',
+      'Remember the pictures. After the flash, tap the changed card first. One guess each.',
+      'n',
+    ],
     [
       'guess-the-person',
       'Guess the Person',
@@ -189,6 +210,13 @@ const TABLE: Record<Family, Row[]> = {
   ],
   puck: [
     [
+      'ice-curling',
+      'Ice Curling',
+      '🥌',
+      'Pull back and release to slide a stone. After three throws each, score for every stone in the rings closer than your rival’s best.',
+      'n',
+    ],
+    [
       'ping-pong',
       'Ping Pong',
       '🏓',
@@ -205,7 +233,7 @@ const TABLE: Record<Family, Row[]> = {
       'penalty-kicks',
       'Penalty Kicks',
       '⚽',
-      'Swipe to shoot, then dive to save. Best of five each.',
+      'Swipe to shoot, then dive to save. Score more than your rival with the same number of shots.',
     ],
     [
       'mini-soccer',
@@ -236,7 +264,7 @@ const TABLE: Record<Family, Row[]> = {
     ],
     ['pool', 'Pool', '🎱', 'Pot your colour, then the black. Pull back to set the power.'],
     ['mini-golf', 'Mini Golf', '⛳', 'Pull back to putt. Fewest strokes over the course wins.'],
-    ['bowling', 'Bowling', '🎳', 'Swipe to roll and curve into the pins. Five frames.'],
+    ['bowling', 'Bowling', '🎳', 'Swipe to roll and curve into the pins. Highest score wins.'],
     ['carrom', 'Carrom', '🟤', 'Flick the striker to pot your pieces before your rival does.'],
     ['sumo', 'Sumo', '🥋', 'Charge and shove. Push your rival out of the ring.', 't'],
     [
@@ -263,6 +291,13 @@ const TABLE: Record<Family, Row[]> = {
     ['pinball', 'Pinball', '🕹️', "Flip the ball past your rival's flippers and into their drain."],
   ],
   aim: [
+    [
+      'bank-shot',
+      'Bank Shot',
+      '💥',
+      'Tap a gold side rail to bounce the ball into the target. Hit the most targets before time runs out.',
+      'n',
+    ],
     ['golf', 'Golf', '🏌️', 'Pull back to swing, mind the wind. Hole out in fewer strokes.'],
     [
       'golf-football',
@@ -276,12 +311,7 @@ const TABLE: Record<Family, Row[]> = {
       '🎯',
       'Official 501: count down to zero and finish on a double. Go bust and the visit is wiped.',
     ],
-    [
-      'archery',
-      'Archery',
-      '🏹',
-      'Pull, aim, release, mind the wind. Best score after five arrows.',
-    ],
+    ['archery', 'Archery', '🏹', 'Pull, aim, release, mind the wind. Best total wins.'],
     [
       'cornhole',
       'Cornhole',
@@ -328,6 +358,13 @@ const TABLE: Record<Family, Row[]> = {
     ['cup-pong', 'Cup Pong', '🥤', "Flick the ball into your rival's cups. Clear them all first."],
   ],
   reflex: [
+    [
+      'fuse-frenzy',
+      'Fuse Frenzy',
+      '🔌',
+      'Tap the wires in the order shown, from left to right. A wrong cut freezes your controls briefly.',
+      'n',
+    ],
     [
       'pull-the-rope',
       'Pull the Rope',
@@ -399,6 +436,13 @@ const TABLE: Record<Family, Row[]> = {
   ],
   arena: [
     [
+      'crown-chase',
+      'Crown Chase',
+      '👑',
+      'Drag to run. Touch the crown or tag its owner to steal it. Hold it the longest to win.',
+      'n',
+    ],
+    [
       'tanks',
       'Tanks',
       '🪖',
@@ -464,7 +508,7 @@ const TABLE: Record<Family, Row[]> = {
       '🐍',
       "Eat to grow, cut your rival off. Hit a body and you're out.",
     ],
-    ['racing-cars', 'Racing Cars', '🏎️', 'Three laps. Steer, drift, win.'],
+    ['racing-cars', 'Racing Cars', '🏎️', 'Steer and drift. Finish the last lap first.'],
     ['slot-cars', 'Slot Cars', '🚗', 'Hold to speed up; ease off in the corners or you fly off.'],
     [
       'traffic-jam',
@@ -483,6 +527,13 @@ const TABLE: Record<Family, Row[]> = {
     ['stampede', 'Stampede', '🦬', 'Dodge the herd longer than your rival.'],
   ],
   runner: [
+    [
+      'sky-glider',
+      'Sky Glider',
+      '🪁',
+      'Hold to climb, release to dive. Ride the updrafts and fly through more gaps than your rival.',
+      'n',
+    ],
     [
       'gravity-run',
       'Gravity Run',
@@ -518,6 +569,13 @@ const TABLE: Record<Family, Row[]> = {
   ],
   ragdoll: [
     [
+      'balance-drop',
+      'Balance Drop',
+      '⚖️',
+      'Tap a slot to drop the weight. Tilt of 8 loses the round. If the plank fills, lowest total tilt wins.',
+      'nu',
+    ],
+    [
       'ballgames-physics',
       'Ballgames Physics',
       '🤸',
@@ -547,6 +605,13 @@ const TABLE: Record<Family, Row[]> = {
     ],
   ],
   puzzle: [
+    [
+      'circuit-rush',
+      'Circuit Rush',
+      '💡',
+      'Tap tiles to turn the wires. Light up all sixteen lamps first. Most lit when time runs out wins.',
+      'nx',
+    ],
     [
       'sudoku',
       'Sudoku',
