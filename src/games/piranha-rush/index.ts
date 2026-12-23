@@ -200,7 +200,8 @@ class PiranhaRush extends BaseGame<State> {
           colors: [C.water, C.white, '#9ee6ff'],
           kind: 'dot',
         })
-        fx.burst(e.x, e.y, C.red, { count: 10, speed: 260, size: 12, life: 0.5, gravity: 300 })
+        // Crumbs of the bait, never red: these games are without blood.
+        fx.burst(e.x, e.y, C.orange, { count: 10, speed: 260, size: 12, life: 0.5, gravity: 300 })
         fx.shake(0.35)
         fx.stop(4)
         fx.float('Chomp!', e.x, e.y, C.orange, 62, e.side)
