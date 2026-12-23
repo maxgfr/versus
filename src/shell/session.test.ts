@@ -174,3 +174,34 @@ it('pauses and resumes with Escape, the keyboard kept in the pause panel', async
   await page.pass(200)
   expect(game.steps).toBeGreaterThan(steps)
 })
+
+it('keeps the screen on while a game is played, and only then', async () => {
+  let held = 0
+  const request = vi.fn(async () => {
+    held++
+    const sentinel = {
+      released: false,
+      release: async () => {
+        if (!sentinel.released) held--
+        sentinel.released = true
+      },
+    }
+    return sentinel
+  })
+  vi.stubGlobal('navigator', { wakeLock: { request } })
+  await open()
+  await page.pass(100)
+  expect(held).toBe(0)
+  bothReady()
+  await page.pass(3000)
+  expect(held).toBe(1)
+  button('Pause').press()
+  await page.pass(100)
+  expect(held).toBe(0)
+  button('Resume').press()
+  await page.pass(100)
+  expect(held).toBe(1)
+  game.result = { winner: 0 }
+  await page.pass(100)
+  expect(held).toBe(0)
+})

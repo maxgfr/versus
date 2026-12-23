@@ -23,6 +23,7 @@ import { Rng } from '../core/rng.ts'
 import { Stage } from '../core/stage.ts'
 import { roomGame, save, store, toggleFavorite } from '../core/store.ts'
 import type { GameMeta } from '../registry.ts'
+import { keepAwake } from './awake.ts'
 import { h, modal, onTap, reducedMotion, sleep } from './dom.ts'
 import { icon } from './icons.ts'
 import { segmented, sheet } from './settings.ts'
@@ -301,6 +302,7 @@ export class Session {
         if (this.phase === 'count' || this.phase === 'ready') {
           // Joined a round already under way.
           this.phase = 'play'
+          keepAwake(true)
           this.clearOverlay()
         }
         if (this.game.result && this.phase === 'play') this.showResult(this.game.result)
@@ -578,6 +580,7 @@ export class Session {
   private async countdown(): Promise<void> {
     if (this.phase !== 'ready') return
     this.phase = 'count'
+    keepAwake(true)
     const round = this.rounds
     this.clearOverlay()
     const flip = this.o.mode === '2p'
@@ -606,6 +609,7 @@ export class Session {
   private showResult(r: Result): void {
     if (this.phase === 'result') return
     this.phase = 'result'
+    keepAwake(false)
     this.input.player(0).releaseAll()
     this.input.player(1).releaseAll()
     const mode = this.o.mode
@@ -683,6 +687,7 @@ export class Session {
     }
     this.paused = true
     this.loop.paused = true
+    keepAwake(false)
     if (notify && this.o.mode === 'online') this.o.link?.send('pause')
     const resume = h('button.btn.big.tile.live', icon('play'), 'Resume')
     onTap(resume, () => {
@@ -721,6 +726,7 @@ export class Session {
   private resume(notify: boolean): void {
     if (!this.paused) return
     this.closePause()
+    keepAwake(true)
     if (notify && this.o.mode === 'online') this.o.link?.send('resume')
   }
 
@@ -733,6 +739,7 @@ export class Session {
 
   destroy(): void {
     this.disposed = true
+    keepAwake(false)
     if (this.paused) this.releasePause()
     this.loop.stop()
     this.input?.detach()
