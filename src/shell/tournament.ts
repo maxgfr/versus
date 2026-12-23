@@ -1,6 +1,6 @@
 import type { Result } from '../core/game.ts'
 import { store } from '../core/store.ts'
-import { builtGames, loadGame, type GameMeta } from '../registry.ts'
+import { builtGames, findGame, isBuilt, loadGame, type GameMeta } from '../registry.ts'
 import { h, onTap } from './dom.ts'
 import { icon } from './icons.ts'
 import { go } from './router.ts'
@@ -13,7 +13,41 @@ interface Cup {
   results: Result['winner'][]
 }
 
-let cup: Cup | null = null
+const CUP_KEY = 'versus.cup'
+
+/** The tournament of this tab, kept across reloads (phones drop pages in the background). */
+function savedCup(): Cup | null {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CUP_KEY) ?? 'null') as {
+      games: string[]
+      results: Result['winner'][]
+    } | null
+    if (!c) return null
+    const games = c.games.flatMap((id) => (isBuilt(id) ? (findGame(id) ?? []) : []))
+    const results = c.results.filter((r) => r === 0 || r === 1 || r === 'draw')
+    if (!games.length || games.length !== c.games.length || results.length > games.length)
+      return null
+    return { games, results }
+  } catch {
+    return null
+  }
+}
+
+let cup: Cup | null = savedCup()
+
+function keep(c: Cup | null): void {
+  cup = c
+  try {
+    if (c)
+      sessionStorage.setItem(
+        CUP_KEY,
+        JSON.stringify({ games: c.games.map((g) => g.id), results: c.results }),
+      )
+    else sessionStorage.removeItem(CUP_KEY)
+  } catch {
+    // No storage: the tournament lasts as long as the page.
+  }
+}
 
 /** A spread of families first, then anything: a tournament should feel varied. */
 function draw(n: number): GameMeta[] {
@@ -45,7 +79,7 @@ export function tournament(root: HTMLElement): () => void {
     session = null
     const back = h('button.icon-btn.tile', { 'aria-label': 'Back' }, icon('back'))
     onTap(back, () => {
-      cup = null
+      keep(null)
       go('/')
     })
     const [rn, bn] = store.settings.names
@@ -57,7 +91,7 @@ export function tournament(root: HTMLElement): () => void {
         'Start',
       )
       onTap(start, () => {
-        cup = { games: draw(length), results: [] }
+        keep({ games: draw(length), results: [] })
         render()
       })
       page.replaceChildren(
@@ -121,7 +155,7 @@ export function tournament(root: HTMLElement): () => void {
       const winner = r === b ? null : r > b ? rn : bn
       const again = h('button.btn.big.tile.live', { style: { width: '100%' } }, 'New tournament')
       onTap(again, () => {
-        cup = null
+        keep(null)
         render()
       })
       page.replaceChildren(
@@ -177,6 +211,7 @@ export function tournament(root: HTMLElement): () => void {
       onExit: () => (c.results.length > at ? go('/') : render()),
       onResult: (res) => {
         c.results.push(res.winner)
+        keep(c)
       },
       onNext: render,
     })
