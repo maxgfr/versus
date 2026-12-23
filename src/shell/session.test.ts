@@ -158,6 +158,73 @@ it('tells the friend when the Back button leaves an online game', async () => {
   expect(sent.filter((t) => t === 'quit')).toHaveLength(1)
 })
 
+/** The game at its own address, one step after the home screen. */
+async function openAtItsAddress(): Promise<{ back: () => void; exits: () => number }> {
+  const { route, startRouter } = await import('./router.ts')
+  let exits = 0
+  route(/^\/$/, (root) => root.append('home'))
+  route(/^\/play\/counter$/, async () => {
+    const s = await open({ onExit: () => exits++ })
+    return () => {
+      s.destroy()
+      session = null
+    }
+  })
+  location.hash = '#/play/counter'
+  startRouter(page.app as unknown as HTMLElement)
+  await page.pass(100)
+  return {
+    back: () => {
+      location.hash = '#/'
+      page.window.dispatchEvent(new Event('popstate'))
+      page.window.dispatchEvent(new Event('hashchange'))
+    },
+    exits: () => exits,
+  }
+}
+
+it('asks before the Back button leaves a game in progress', async () => {
+  const { back, exits } = await openAtItsAddress()
+  bothReady()
+  await page.pass(3000)
+  const steps = game.steps
+  expect(steps).toBeGreaterThan(0)
+  back()
+  expect(location.hash).toBe('#/play/counter')
+  expect(page.app.querySelector('.pause-card')?.textContent).toContain('Quit this game?')
+  // Asked again, it still waits for an answer.
+  back()
+  expect(location.hash).toBe('#/play/counter')
+  await page.pass(200)
+  expect(game.steps).toBe(steps)
+  button('Resume').press()
+  await page.pass(200)
+  expect(game.steps).toBeGreaterThan(steps)
+  back()
+  button('Quit game').press()
+  expect(exits()).toBe(1)
+})
+
+it('leaves at once with the Back button when no game is in progress', async () => {
+  const { back } = await openAtItsAddress()
+  back()
+  await page.pass(100)
+  expect(location.hash).toBe('#/')
+  expect(page.app.textContent).toBe('home')
+})
+
+it('leaves at once with the Back button from the result screen', async () => {
+  const { back } = await openAtItsAddress()
+  bothReady()
+  await page.pass(3000)
+  game.result = { winner: 0 }
+  await page.pass(100)
+  back()
+  await page.pass(100)
+  expect(location.hash).toBe('#/')
+  expect(page.app.textContent).toBe('home')
+})
+
 it('pauses and resumes with Escape, the keyboard kept in the pause panel', async () => {
   await open()
   bothReady()

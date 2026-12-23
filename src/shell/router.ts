@@ -17,6 +17,19 @@ export function beforeRoute(fn: (path: string) => void): void {
   before.push(fn)
 }
 
+let stay: (() => boolean) | null = null
+
+/**
+ * Asked when the browser moves on its own (Back, a typed link): true keeps the
+ * screen as it is, and its address. Returns the way to stop asking.
+ */
+export function guardRoute(fn: () => boolean): () => void {
+  stay = fn
+  return () => {
+    if (stay === fn) stay = null
+  }
+}
+
 export function route(pattern: RegExp, screen: Screen): void {
   routes.push([pattern, screen])
 }
@@ -37,7 +50,9 @@ export function startRouter(el: HTMLElement): void {
   // A #fragment navigation (Back, a typed link) fires both events: render
   // once, or a lazy screen lands twice.
   const nav = () => {
-    if (location.hash !== shown) void render()
+    if (location.hash === shown) return
+    if (stay?.()) history.pushState(null, '', shown)
+    else void render()
   }
   window.addEventListener('popstate', nav)
   window.addEventListener('hashchange', nav)

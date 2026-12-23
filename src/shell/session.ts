@@ -26,6 +26,7 @@ import type { GameMeta } from '../registry.ts'
 import { keepAwake } from './awake.ts'
 import { h, modal, onTap, reducedMotion, sleep } from './dom.ts'
 import { icon } from './icons.ts'
+import { guardRoute } from './router.ts'
 import { segmented, sheet } from './settings.ts'
 
 export interface SessionOpts {
@@ -145,6 +146,15 @@ export class Session {
       roomGame(o.link.code, o.meta.id)
       this.wireNet(o.link)
     }
+    // Back in the middle of a game: stay, and let the pause panel ask.
+    if (o.mode !== 'online' && !o.demo)
+      this.offs.push(
+        guardRoute(() => {
+          if (this.phase !== 'play' && this.phase !== 'count') return false
+          this.pause(true, 'Quit this game? It will not be kept.')
+          return true
+        }),
+      )
     this.newRound(o.seed)
     this.loop.start()
   }
