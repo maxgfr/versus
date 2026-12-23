@@ -1,4 +1,5 @@
 import { clear } from './dom.ts'
+import { toast } from './toast.ts'
 
 export type Cleanup = (() => void) | void
 export type Screen = (root: HTMLElement, ...args: string[]) => Cleanup | Promise<Cleanup>
@@ -54,7 +55,20 @@ async function render(): Promise<void> {
   for (const [re, screen] of routes) {
     const m = path.match(re)
     if (m) {
-      const c = await screen(root, ...m.slice(1).map((a) => decodeURIComponent(a ?? '')))
+      let c: Cleanup
+      try {
+        c = await screen(root, ...m.slice(1).map((a) => decodeURIComponent(a ?? '')))
+      } catch (e) {
+        if (path === '/') throw e
+        console.warn(e)
+        // Its code did not load (no network before the games were kept, an old
+        // page after an update): back out of the spinner, to the room or home.
+        if (my !== token) return
+        const up = path.replace(/\/play\/.*$/, '')
+        go(up === path ? '/' : up || '/', true)
+        toast('This could not be loaded. Check your connection and try again.')
+        return
+      }
       // A newer navigation happened while this screen was loading.
       if (my !== token) {
         if (typeof c === 'function') c()

@@ -7,6 +7,7 @@ import { go } from './router.ts'
 import { digits } from './scoreboard.ts'
 import { Session } from './session.ts'
 import { segmented } from './settings.ts'
+import { toast } from './toast.ts'
 
 interface Cup {
   games: GameMeta[]
@@ -196,7 +197,11 @@ export function tournament(root: HTMLElement): () => void {
     const at = c.results.length
     const meta = c.games[at]
     if (!meta) return
-    const mod = await loadGame(meta.id)
+    const mod = await loadGame(meta.id).catch(() => null)
+    if (!mod) {
+      toast('This could not be loaded. Check your connection and try again.')
+      return
+    }
     if (!page.isConnected || c !== cup || session) return
     page.replaceChildren()
     session = new Session(page, {
