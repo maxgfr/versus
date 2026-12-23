@@ -88,11 +88,14 @@ export function openSettings(parent: HTMLElement, changed: () => void): void {
       spellcheck: 'false',
       enterkeyhint: 'done',
     })
-    f.addEventListener('change', () => {
-      const v = f.value.trim().slice(0, 12)
-      s.names[i] = v || (i === 0 ? 'Red' : 'Blue')
-      f.value = s.names[i]
+    // On every key: Done removes the field while it still has the focus, and
+    // Safari then never says that it changed.
+    f.addEventListener('input', () => {
+      s.names[i] = f.value.trim().slice(0, 12) || (i === 0 ? 'Red' : 'Blue')
       save()
+    })
+    f.addEventListener('change', () => {
+      f.value = s.names[i]
     })
     return f
   }
