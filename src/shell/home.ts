@@ -3,7 +3,7 @@ import type { Link } from '../core/net/link.ts'
 import { store } from '../core/store.ts'
 import { FAMILIES, builtGames, findGame, isBuilt, matches, type GameMeta } from '../registry.ts'
 import { capture, cardArt, familyColor } from './art.ts'
-import { h, onTap } from './dom.ts'
+import { h, onTap, reducedMotion } from './dom.ts'
 import { icon, type IconName } from './icons.ts'
 import { go } from './router.ts'
 import { scoreboard } from './scoreboard.ts'
@@ -227,7 +227,8 @@ export function home(root: HTMLElement, initial: Mode = ui.local, panel?: HTMLEl
     onTap(stay, close)
   }
 
-  const renderGrid = (animate: boolean) => {
+  const renderGrid = (glide: boolean) => {
+    const animate = glide && !reducedMotion()
     if (panel) {
       scroller.replaceChildren(panel)
       return
