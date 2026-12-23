@@ -1,3 +1,4 @@
+import { beforeRoute } from './router.ts'
 import { toast } from './toast.ts'
 
 /**
@@ -58,7 +59,8 @@ export function startUpdates(): void {
         setInterval(check, 30 * 60 * 1000)
       },
     })
-    window.addEventListener('hashchange', apply)
+    // `go()` moves with pushState, which fires no event: hear it from the router.
+    beforeRoute(apply)
   })
 }
 

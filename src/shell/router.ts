@@ -9,11 +9,11 @@ let root: HTMLElement
 let token = 0
 /** The hash the last render was for. */
 let shown = ''
-let before: ((path: string) => void) | null = null
+const before: ((path: string) => void)[] = []
 
 /** Runs before every screen change (main.ts leaves the online room this way). */
 export function beforeRoute(fn: (path: string) => void): void {
-  before = fn
+  before.push(fn)
 }
 
 export function route(pattern: RegExp, screen: Screen): void {
@@ -50,7 +50,7 @@ async function render(): Promise<void> {
   if (typeof current === 'function') current()
   current = undefined
   clear(root)
-  before?.(path)
+  for (const fn of before) fn(path)
   for (const [re, screen] of routes) {
     const m = path.match(re)
     if (m) {
