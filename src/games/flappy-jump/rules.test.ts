@@ -241,6 +241,13 @@ describe('flappy jump judging', () => {
     expect(judge(alive(800), alive(900), ROUND_T - 1)).toBeNull()
   })
 
+  it('equal metres on the screen are a draw', () => {
+    // Both read 80 m.
+    expect(judge(alive(800), alive(809.9), ROUND_T)).toBe('draw')
+    expect(judge(dead(809.9), dead(800), 5)).toBe('draw')
+    expect(judge(alive(809.9), alive(810), ROUND_T)).toBe(1)
+  })
+
   it('a match of the chosen length is decided when that time is up', () => {
     expect(judge(alive(800), alive(900), 30, 30)).toBe(1)
     expect(judge(alive(900), alive(800), 90, 90)).toBe(0)

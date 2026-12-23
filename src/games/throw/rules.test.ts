@@ -246,6 +246,11 @@ describe('hammer throw match', () => {
     expect(leader(s)).toBeNull()
     s.best = [10, 20 * METRE]
     expect(leader(s)).toBe(1)
+    // 30.00 m against 30.00 m on the board, whatever is left under the centimetre.
+    s.best = [30.001 * METRE, 30.004 * METRE]
+    expect(leader(s)).toBeNull()
+    s.best = [30.001 * METRE, 30.01 * METRE]
+    expect(leader(s)).toBe(1)
   })
 })
 

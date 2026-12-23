@@ -4,7 +4,7 @@ import type { Draw } from '../../core/render/draw.ts'
 import { C, SIDE, shade } from '../../core/render/palette.ts'
 import { TurnGame } from '../../engines/board/index.ts'
 import { type Plan, plan as planThrow } from './bot.ts'
-import { drawHud, fmt, render } from './render.ts'
+import { drawHud, render } from './render.ts'
 import {
   accuracy,
   advance,
@@ -14,6 +14,7 @@ import {
   SPIN1,
   canSpin,
   type Event,
+  fmt,
   leader,
   mustRelease,
   newState,

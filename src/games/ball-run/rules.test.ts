@@ -204,7 +204,7 @@ describe('ball run bot', () => {
 })
 
 describe('ball run game', () => {
-  function bots(seed: number, difficulty: Difficulty, target?: number) {
+  function start(seed: number, difficulty: Difficulty, target?: number) {
     const stage = {} as Stage
     const ctx: GameContext = {
       stage,
@@ -223,6 +223,11 @@ describe('ball run game', () => {
     }
     const game = makeGame()
     game.init(ctx)
+    return game
+  }
+
+  function bots(seed: number, difficulty: Difficulty, target?: number) {
+    const game = start(seed, difficulty, target)
     let steps = 0
     while (!game.result && steps < 60 * 120) {
       game.update(1 / 60)
@@ -257,4 +262,23 @@ describe('ball run game', () => {
     }
     expect(game.result).not.toBeNull()
   })
+
+  it('is a draw when both show the same metres, however little one is ahead', () => {
+    const { game, last } = timeUp(0.01)
+    expect(last[0]).not.toBe(last[1])
+    expect(game.result?.score?.[0]).toBe(game.result?.score?.[1])
+    expect(game.result?.winner).toBe('draw')
+    // One metre more on the screen still wins.
+    expect(timeUp(10).game.result?.winner).toBe(0)
+  })
+
+  /** Both balls roll side by side until the time is up, red `lead` units ahead. */
+  function timeUp(lead: number) {
+    const game = start(4, 'hard', 15)
+    while (game.s.balls[0].age < 15 - 1.5 * DT) game.update(DT)
+    const [red, blue] = game.s.balls
+    Object.assign(red, structuredClone(blue), { dist: blue.dist + lead })
+    while (!game.result) game.update(DT)
+    return { game, last: [red.dist, blue.dist] }
+  }
 })

@@ -312,10 +312,13 @@ export function over(s: State): boolean {
   return s.thrown[0] >= s.throws && s.thrown[1] >= s.throws && s.phase !== 'fly'
 }
 
-/** The side with the longest valid throw, or null when level. */
+/** Distance in metres to the centimetre, as the board shows it. */
+export const fmt = (range: number): string => (range / METRE).toFixed(2)
+
+/** The side with the longest valid throw, or null when level to the centimetre. */
 export function leader(s: State): Side | null {
   const [r, b] = s.best
-  if (r === b) return null
+  if (fmt(r) === fmt(b)) return null
   return r > b ? 0 : 1
 }
 

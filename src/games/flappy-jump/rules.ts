@@ -1,4 +1,4 @@
-import type { Side } from '../../core/game.ts'
+import { ahead, type Side } from '../../core/game.ts'
 import { hash01 } from '../../engines/runner/index.ts'
 
 /**
@@ -235,19 +235,13 @@ export function metres(c: Climber): number {
 
 /**
  * Decide the match once something is settled: a climber out (the other one
- * wins), or the time is up (highest wins). Null while both still climb.
+ * wins), or the time is up (highest wins, in whole metres). Null while both still climb.
  * `limit` is the match length in seconds (the chosen one, else `ROUND_T`).
  */
 export function judge(a: Climber, b: Climber, t: number, limit = ROUND_T): Side | 'draw' | null {
-  if (!a.alive && !b.alive) {
-    if (a.top === b.top) return 'draw'
-    return a.top > b.top ? 0 : 1
-  }
+  const highest = ahead([metres(a), metres(b)])
+  if (!a.alive && !b.alive) return highest
   if (!a.alive) return 1
   if (!b.alive) return 0
-  if (t >= limit) {
-    if (a.top === b.top) return 'draw'
-    return a.top > b.top ? 0 : 1
-  }
-  return null
+  return t >= limit ? highest : null
 }

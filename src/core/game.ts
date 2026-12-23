@@ -134,6 +134,10 @@ export const STEP = 1 / 60
 /** Other side. */
 export const other = (s: Side): Side => (s === 0 ? 1 : 0)
 
+/** Who leads on the figures the players see: give it those, not what they are rounded from. */
+export const ahead = ([red, blue]: readonly [number, number]): Side | 'draw' =>
+  red === blue ? 'draw' : red > blue ? 0 : 1
+
 /**
  * Convenience base: keeps game state in `this.s` (a plain object) so snapshot and
  * restore come for free, and handles the pause between "someone won" and the

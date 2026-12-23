@@ -1,4 +1,4 @@
-import { type GameContext, type MatchSpec, other, type Side } from '../../core/game.ts'
+import { ahead, type GameContext, type MatchSpec, other, type Side } from '../../core/game.ts'
 import { clamp, lerp } from '../../core/fx/ease.ts'
 import type { Ptr } from '../../core/input.ts'
 import type { Rng } from '../../core/rng.ts'
@@ -165,14 +165,14 @@ class BallRun extends RunnerGame<State> {
   }
 
   private decideByDistance(note: string, why: 'fall' | 'time'): void {
-    const [a, b] = this.s.balls
-    const winner = a.dist === b.dist ? 'draw' : a.dist > b.dist ? 0 : 1
+    const score = this.scores()
+    const winner = ahead(score)
     if (why === 'time') {
       this.ctx.audio.play('buzz')
       this.ctx.fx.flash(C.white, 0.3)
     }
     this.end(winner, why)
-    this.finish(winner, { score: this.scores(), note, delay: END_T })
+    this.finish(winner, { score, note, delay: END_T })
   }
 
   protected stepRunner(side: Side, dt: number): void {

@@ -6,10 +6,12 @@ import { alpha, C, SIDE, shade } from '../../core/render/palette.ts'
 import { H, W } from '../../core/stage.ts'
 import {
   ATHLETE,
+  fmt,
   handOf,
   HANDLE,
   idealAngle,
   inSector,
+  leader,
   type Mark,
   METRE,
   predict,
@@ -26,9 +28,6 @@ const CAGE = 172
 const STEEL = '#9aa3bf'
 
 /** 0..1 that is 1 at `t0` and fades to 0 over `dur`. */
-/** Distance in metres to the centimetre, as the board shows it. */
-export const fmt = (range: number): string => (range / METRE).toFixed(2)
-
 const since = (t: number, t0: number, dur: number): number => {
   const d = t - t0
   return d < 0 || d > dur ? 0 : 1 - d / dur
@@ -487,7 +486,7 @@ export function drawHud(g: Draw, s: State, side: Side, now: number): void {
   const best = s.best[side]
   const last = [...s.marks].reverse().find((m) => m.side === side)
   const pop = last && !last.foul && last.range === best ? since(s.t, last.at, 0.35) : 0
-  const won = s.endAt >= 0 && best > s.best[other(side)]
+  const won = s.endAt >= 0 && leader(s) === side
   g.forSide(side, side === 0 ? 150 : W - 150, y, () => {
     g.at(
       0,
