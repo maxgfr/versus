@@ -76,8 +76,7 @@ function load(): Saved {
 export const store: Saved = load()
 
 /**
- * False when the browser refused the write: storage blocked, or full — the
- * site shares maxgfr.github.io, and so one storage quota, with other sites.
+ * False when the browser refused the write: storage blocked, or full.
  * The session keeps working in memory either way.
  */
 export function save(): boolean {

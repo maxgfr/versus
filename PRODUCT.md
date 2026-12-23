@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Vanilla TypeScript + CSS shell, one shared Canvas 2D renderer for every game, Vite 8, vite-plugin-pwa. Hosted on GitHub Pages at `https://maxgfr.github.io/versus/`. No UI framework.
+Vanilla TypeScript + CSS shell, one shared Canvas 2D renderer for every game, Vite 8, vite-plugin-pwa. Hosted on GitHub Pages at `https://versus.maxgfr.fr/`. No UI framework.
 
 ## Users
 

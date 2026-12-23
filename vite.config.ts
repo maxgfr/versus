@@ -19,10 +19,9 @@ const BUILD_ID = (() => {
   }
 })()
 
-// Project pages live under https://maxgfr.github.io/versus/, so every asset URL
-// must be prefixed. Routing is hash-based, which keeps deep links working
-// without a 404 fallback.
-const BASE = '/versus/'
+// The site is at the root of its own domain, https://versus.maxgfr.fr/. Routing
+// is hash-based, which keeps deep links working without a 404 fallback.
+const BASE = '/'
 
 // Everything is self-hosted. The only outbound traffic is online play: Nostr
 // relays (wss:) for signalling and STUN (https:/stun via WebRTC) to find the
@@ -101,6 +100,9 @@ export default defineConfig({
         // Every game chunk is precached: the whole arcade works in airplane mode.
         globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,txt,woff2,webmanifest}'],
         navigateFallback: `${BASE}index.html`,
+        // A page of its own, used once: it brings the data saved at the old address.
+        globIgnores: ['**/node_modules/**/*', 'move.html'],
+        navigateFallbackDenylist: [/^\/move\.html/],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),

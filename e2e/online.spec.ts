@@ -103,7 +103,7 @@ test('the invite still works after the host tab reloads, and a reloaded guest la
   // Only the link, so "Copy" in the share sheet gives a clean URL.
   expect(Object.keys(shared ?? {})).toEqual(['url'])
   const url = shared?.url
-  expect(url).toMatch(new RegExp(`/versus/\\?r=${code}$`))
+  expect(url).toMatch(new RegExp(`^https?://[^/]+/\\?r=${code}$`))
   await guest.goto((url ?? '').split('#')[0] ?? '')
   await expect(guest).toHaveURL(new RegExp(`#/online/${code}$`))
   await expect(host.locator('.online-banner:not(.waiting)')).toBeVisible({ timeout: 60_000 })

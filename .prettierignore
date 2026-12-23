@@ -4,3 +4,5 @@ public/icons.svg
 public/favicon.svg
 .impeccable
 public/*.svg
+# The same file on every site of maxgfr.fr, kept byte for byte
+public/move.html

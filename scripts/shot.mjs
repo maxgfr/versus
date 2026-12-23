@@ -4,7 +4,7 @@
 import { webkit, devices } from '@playwright/test'
 
 const [route = '/', out = 'shot.png', ...rest] = process.argv.slice(2)
-const base = process.env.BASE ?? 'http://localhost:4173/versus/'
+const base = process.env.BASE ?? 'http://localhost:4173/'
 const browser = await webkit.launch()
 const ctx = await browser.newContext({ ...devices['iPhone 15'] })
 const page = await ctx.newPage()

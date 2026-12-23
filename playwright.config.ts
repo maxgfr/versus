@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// BASE=http://localhost:<port>/versus/ points the tests at an already running
+// BASE=http://localhost:<port>/ points the tests at an already running
 // dev server (parallel agents each run their own); otherwise build + preview.
 const base = process.env.BASE
 
@@ -12,7 +12,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [['list']],
   use: {
-    baseURL: base ?? 'http://localhost:4173/versus/',
+    baseURL: base ?? 'http://localhost:4173/',
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'iphone', use: { ...devices['iPhone 15'] } }],
@@ -21,7 +21,7 @@ export default defineConfig({
     : {
         webServer: {
           command: 'pnpm build && pnpm preview --port 4173 --strictPort',
-          url: 'http://localhost:4173/versus/',
+          url: 'http://localhost:4173/',
           reuseExistingServer: true,
           timeout: 180_000,
         },

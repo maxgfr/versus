@@ -2,7 +2,7 @@
 
 Two-player mini-games for one phone, played face to face: put the phone flat on the table, red plays from the bottom, blue from the top. Also against the computer, or online between two phones.
 
-**Play now: https://maxgfr.github.io/versus/** — then _Share → Add to Home Screen_ to install it. It works offline.
+**Play now: https://versus.maxgfr.fr/** — then _Share → Add to Home Screen_ to install it. It works offline.
 
 - 126 original mini-games: board classics, dice, cards and quizzes, ball games, aiming, reflex duels, arena battles, runners, physics and puzzle races.
 - **2P on one phone** with the top half upside down, **1P against the computer** (easy, normal, hard), **online** for every game except Freestyle Battle, with a 4-letter room code, link or QR, and **2 vs 2** on one phone for some games.
@@ -44,7 +44,7 @@ Everything runs in your browser. Nothing is collected or sent anywhere. Online p
 
 ```sh
 pnpm install
-pnpm dev            # http://localhost:5173/versus/
+pnpm dev            # http://localhost:5173/
 pnpm verify         # typecheck, lint, unit tests, build, size budget
 pnpm test:e2e       # Playwright (iPhone profile): every game computer vs computer, home, offline
 ONLINE=1 pnpm test:e2e e2e/online.spec.ts   # real peer-to-peer match between two browsers

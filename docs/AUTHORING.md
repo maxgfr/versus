@@ -86,8 +86,8 @@ pnpm exec prettier --write src/games/<id>
 # run your own dev server on a free port (each agent its own), then:
 pnpm exec vite --port <port> --strictPort &
 # computer vs computer at 8x, must reach the result screen without console errors:
-BASE=http://localhost:<port>/versus/ GAMES=<id> pnpm exec playwright test e2e/games.spec.ts
+BASE=http://localhost:<port>/ GAMES=<id> pnpm exec playwright test e2e/games.spec.ts
 # look at it (iPhone 15 viewport, 393 x 659 CSS px) — and actually open the PNGs:
-BASE=http://localhost:<port>/versus/ node scripts/shot.mjs '/play/<id>' .impeccable/review/<id>.png --tap 196,580 --tap 196,80 --wait 4000
-BASE=http://localhost:<port>/versus/ node scripts/shot.mjs '/play/<id>?demo&speed=2' .impeccable/review/<id>-demo.png --wait 6000
+BASE=http://localhost:<port>/ node scripts/shot.mjs '/play/<id>' .impeccable/review/<id>.png --tap 196,580 --tap 196,80 --wait 4000
+BASE=http://localhost:<port>/ node scripts/shot.mjs '/play/<id>?demo&speed=2' .impeccable/review/<id>-demo.png --wait 6000
 ```

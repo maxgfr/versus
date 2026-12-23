@@ -1,11 +1,11 @@
 // Review only: capture each game in action (computer vs computer) and save a
 // small WebP under .impeccable/gameplay/. Run against a dev or preview server:
-//   BASE=http://localhost:5173/versus/ node scripts/thumbs.mjs [--force] [id ...]
+//   BASE=http://localhost:5173/ node scripts/thumbs.mjs [--force] [id ...]
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { webkit } from '@playwright/test'
 
-const base = process.env.BASE ?? 'http://localhost:4173/versus/'
+const base = process.env.BASE ?? 'http://localhost:4173/'
 const args = process.argv.slice(2)
 const force = args.includes('--force')
 const only = args.filter((a) => !a.startsWith('--'))
