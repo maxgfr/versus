@@ -89,4 +89,26 @@ describe('store', () => {
     expect(store.options).toEqual({ darts: { from: '301' } })
     expect(store.rooms).toEqual([{ code: 'ABCD', role: 'host', at: 5 }])
   })
+
+  it('does not undo what another tab saved', async () => {
+    const ls = storage(() => {})
+    const page = new EventTarget()
+    vi.stubGlobal('localStorage', ls)
+    vi.stubGlobal('window', page)
+    const old = await import('./store.ts')
+    vi.resetModules()
+    const recent = await import('./store.ts')
+    expect(recent.store).not.toBe(old.store)
+    recent.store.score = [4, 2]
+    recent.store.settings.names = ['Ana', 'Leo']
+    recent.save()
+    const newValue = ls.data.get('versus:v1')
+    page.dispatchEvent(Object.assign(new Event('storage'), { key: 'versus:v1', newValue }))
+    // The first tab only changes its favourites.
+    old.toggleFavorite('chess')
+    const saved = JSON.parse(ls.data.get('versus:v1') ?? '{}')
+    expect(saved.favorites).toEqual(['chess'])
+    expect(saved.score).toEqual([4, 2])
+    expect(saved.settings.names).toEqual(['Ana', 'Leo'])
+  })
 })

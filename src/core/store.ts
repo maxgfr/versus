@@ -133,6 +133,16 @@ function load(): Saved {
 
 export const store: Saved = load()
 
+// Another tab saved: take its scores and settings, or the next save from here
+// would put the old ones back. In place, for whoever holds `store.settings`.
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY || e.newValue === null) return
+    const { settings, ...rest } = parse(e.newValue)
+    Object.assign(store, rest)
+    Object.assign(store.settings, settings)
+  })
+
 /**
  * False when the browser refused the write: storage blocked, or full.
  * The session keeps working in memory either way.
