@@ -168,9 +168,7 @@ export function home(root: HTMLElement, initial: Mode = ui.local, panel?: HTMLEl
       { style: { minHeight: '40px', padding: '0 14px', fontSize: '15px' } },
       'Leave',
     )
-    onTap(btn, () =>
-      askLeave(() => void import('./online.ts').then((o) => (o.leaveRoom(), go('/online')))),
-    )
+    onTap(btn, () => askLeave(() => void import('./online.ts').then((o) => o.leaveRoom('/online'))))
     if (!link.connected)
       return h(
         'div.online-banner.waiting',

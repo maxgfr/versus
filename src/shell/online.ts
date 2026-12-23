@@ -82,8 +82,8 @@ function connect(code: string, role: Role): Link {
     link.on('pick', (d) => {
       const g = findGame((d as { id?: string } | null)?.id ?? '')
       if (!g || !isBuilt(g.id) || !g.online || location.hash !== `#${roomPath(code)}`) return
-      toast(`Your friend picked ${g.name}.`)
       go(`${roomPath(code)}/play/${g.id}`)
+      toast(`Your friend picked ${g.name}.`)
     })
   }
   link.on('quit', () => {
@@ -122,8 +122,12 @@ export function room(code: string, role?: Role): Link {
   return connect(code, seat)
 }
 
-/** Leave the room (the router does this when the players go to a local screen). */
-export function leaveRoom(): void {
+/**
+ * Leave the room, for the screen `to` when the player asked (the router does it
+ * by itself when they go to a local screen). A new screen clears the old one's
+ * toast, so it is shown last.
+ */
+export function leaveRoom(to?: string): void {
   const link = ui.link
   if (!link) return
   last = { code: link.code, role: link.role }
@@ -131,6 +135,7 @@ export function leaveRoom(): void {
   ui.link = null
   remember(null)
   const code = link.code
+  if (to) go(to)
   toast(`You left room ${code}.`, { label: 'Rejoin', run: () => go(roomPath(code)) }, 5000)
 }
 
@@ -289,8 +294,7 @@ function waiting(root: HTMLElement, link: Link): () => void {
   })
   const leave = h('button.btn.tile.ghost', icon('close'), 'Leave room')
   onTap(leave, () => {
-    leaveRoom()
-    go('/online')
+    leaveRoom('/online')
   })
   body.append(
     h(
