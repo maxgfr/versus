@@ -80,3 +80,10 @@ async function render(): Promise<void> {
   }
   go('/', true)
 }
+
+/** Escape goes home, from anywhere but a game (a tournament plays its games at its own address). */
+export function homeOnEscape(): void {
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !document.querySelector('.game-screen')) go('/')
+  })
+}

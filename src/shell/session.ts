@@ -23,7 +23,7 @@ import { Rng } from '../core/rng.ts'
 import { Stage } from '../core/stage.ts'
 import { roomGame, save, store, toggleFavorite } from '../core/store.ts'
 import type { GameMeta } from '../registry.ts'
-import { h, onTap, reducedMotion, sleep } from './dom.ts'
+import { h, modal, onTap, reducedMotion, sleep } from './dom.ts'
 import { icon } from './icons.ts'
 import { segmented, sheet } from './settings.ts'
 
@@ -79,6 +79,7 @@ export class Session {
   private paused = false
   private overlay: HTMLElement | null = null
   private pausePanel: HTMLElement | null = null
+  private releasePause: () => void = () => {}
   private teams = false
   private ready: [boolean, boolean] = [false, false]
   /** This round's seed, re-sent to a guest who (re)joins mid-round. */
@@ -134,6 +135,11 @@ export class Session {
     onTap(pauseBtn, () => this.pause(true))
     // Card captures want the bare game.
     if (!o.demo?.clean) this.root.append(pauseBtn)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && (this.phase === 'play' || this.phase === 'count')) this.pause(true)
+    }
+    window.addEventListener('keydown', onKey)
+    this.offs.push(() => window.removeEventListener('keydown', onKey))
     if (o.mode === 'online' && o.link) {
       roomGame(o.link.code, o.meta.id)
       this.wireNet(o.link)
@@ -692,7 +698,7 @@ export class Session {
     onTap(quit, () => this.exit(true))
     const card = h(
       'div.pause-card',
-      { role: 'dialog', 'aria-label': 'Paused' },
+      { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Paused' },
       h('h2', 'Paused'),
       h('p', message ?? this.o.meta.rules),
       resume,
@@ -701,9 +707,11 @@ export class Session {
     )
     this.pausePanel = h('div.pause-panel', card)
     this.root.append(this.pausePanel)
+    this.releasePause = modal(card, this.pausePanel, () => this.resume(true))
   }
 
   private closePause(): void {
+    this.releasePause()
     this.pausePanel?.remove()
     this.pausePanel = null
     this.paused = false
@@ -725,6 +733,7 @@ export class Session {
 
   destroy(): void {
     this.disposed = true
+    if (this.paused) this.releasePause()
     this.loop.stop()
     this.input?.detach()
     this.game?.destroy()

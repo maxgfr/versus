@@ -157,3 +157,20 @@ it('tells the friend when the Back button leaves an online game', async () => {
   page.window.dispatchEvent(new Event('popstate'))
   expect(sent.filter((t) => t === 'quit')).toHaveLength(1)
 })
+
+it('pauses and resumes with Escape, the keyboard kept in the pause panel', async () => {
+  await open()
+  bothReady()
+  await page.pass(3000)
+  page.key('Escape')
+  const card = page.app.querySelector('.pause-card')
+  expect(card).not.toBeNull()
+  expect(page.document.activeElement).toBe(card)
+  expect(button('Pause').inert).toBe(true)
+  page.key('Escape')
+  expect(page.app.querySelector('.pause-card')).toBeNull()
+  expect(button('Pause').inert).toBe(false)
+  const steps = game.steps
+  await page.pass(200)
+  expect(game.steps).toBeGreaterThan(steps)
+})

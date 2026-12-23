@@ -92,3 +92,34 @@ export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 export function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
+
+const dialogs: HTMLElement[] = []
+
+/**
+ * Keyboard and screen readers stay in `box` while its `layer` covers the
+ * screen; Escape calls `dismiss`. Call the returned function when it closes:
+ * the focus goes back to where it was.
+ */
+export function modal(box: HTMLElement, layer: HTMLElement, dismiss: () => void): () => void {
+  const before = document.activeElement as HTMLElement | null
+  const covered = [...(layer.parentElement?.children ?? [])].filter(
+    (e): e is HTMLElement => e !== layer && !(e as HTMLElement).inert,
+  )
+  for (const e of covered) e.inert = true
+  dialogs.push(layer)
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || dialogs.at(-1) !== layer) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    dismiss()
+  }
+  document.addEventListener('keydown', onKey, { capture: true })
+  box.tabIndex = -1
+  box.focus({ preventScroll: true })
+  return () => {
+    document.removeEventListener('keydown', onKey, { capture: true })
+    if (dialogs.includes(layer)) dialogs.splice(dialogs.indexOf(layer), 1)
+    for (const e of covered) e.inert = false
+    if (before?.isConnected) before.focus({ preventScroll: true })
+  }
+}

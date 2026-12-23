@@ -6,7 +6,7 @@ import { findGame, isBuilt, loadGame } from './registry.ts'
 import { h } from './shell/dom.ts'
 import { home } from './shell/home.ts'
 import { icon } from './shell/icons.ts'
-import { beforeRoute, type Cleanup, go, route, startRouter } from './shell/router.ts'
+import { beforeRoute, type Cleanup, go, homeOnEscape, route, startRouter } from './shell/router.ts'
 import type { Pending } from './shell/online.ts'
 import { Session } from './shell/session.ts'
 import { sheet } from './shell/settings.ts'
@@ -143,7 +143,4 @@ if (isIOS && !standalone && !store.iosGuideSeen && !navigator.webdriver) {
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) startUpdates()
 
-// Keyboard shortcut for desktop testers: Escape goes home from anywhere but a game.
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !location.hash.includes('/play/')) go('/')
-})
+homeOnEscape()

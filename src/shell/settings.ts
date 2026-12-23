@@ -1,7 +1,7 @@
 import { audio } from '../core/audio.ts'
 import type { Difficulty } from '../core/game.ts'
 import { forgetRooms, resetScores, save as saveStore, store } from '../core/store.ts'
-import { h, onTap } from './dom.ts'
+import { h, modal, onTap } from './dom.ts'
 import { icon } from './icons.ts'
 import { ui } from './state.ts'
 import { toast } from './toast.ts'
@@ -15,6 +15,7 @@ export function sheet(
   onClose?: () => void,
 ): () => void {
   const close = () => {
+    release()
     backdrop.remove()
     onClose?.()
   }
@@ -32,6 +33,7 @@ export function sheet(
     if (e.target === backdrop) close()
   })
   parent.append(backdrop)
+  const release = modal(panel, backdrop, close)
   return close
 }
 

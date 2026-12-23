@@ -319,6 +319,7 @@ export function home(root: HTMLElement, initial: Mode = ui.local, panel?: HTMLEl
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') input.blur()
     if (e.key === 'Escape' && ui.query) {
+      e.stopPropagation()
       clearSearch()
       searched()
     }
