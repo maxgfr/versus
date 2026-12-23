@@ -443,7 +443,7 @@ function startsWith(path: readonly number[], prefix: readonly number[]): boolean
   return prefix.length <= path.length && prefix.every((sq, i) => path[i] === sq)
 }
 
-function samePath(a: Move, b: Move | undefined): boolean {
+function samePath(a: Move, b: Move | null): boolean {
   return !!b && a.path.length === b.path.length && a.path.every((sq, i) => sq === b.path[i])
 }
 

@@ -14,7 +14,7 @@ export function choose(
   side: Side,
   difficulty: Difficulty,
   rng: Rng,
-): number | Promise<number> {
+): number | Promise<number | null> {
   const seed = rng.int(1, 2 ** 31 - 1)
   const pos = { cells: cells.slice(), turn: side }
   // Off-thread when a worker exists (the browser); inline otherwise (tests, old engines).

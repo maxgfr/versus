@@ -278,23 +278,31 @@ const waiting = new Map<number, (m: unknown) => void>()
 
 /**
  * Run a game's `ai.ts` `choose(state, difficulty, seed)` in a Web Worker so deep
- * searches (chess, reversi, checkers) never freeze the frame.
+ * searches (chess, reversi, checkers) never freeze the frame. Resolves to null
+ * when the worker cannot answer: the game then picks a legal move itself.
  */
 export function think<M>(
   game: string,
   state: unknown,
   difficulty: string,
   seed: number,
-): Promise<M> {
+): Promise<M | null> {
   if (!worker) {
     worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+    // Its code did not load, or it crashed: nobody waits for it any longer.
+    worker.onerror = () => {
+      worker?.terminate()
+      worker = null
+      for (const answer of waiting.values()) answer(null)
+      waiting.clear()
+    }
     worker.onmessage = (e: MessageEvent<{ id: number; move: unknown }>) => {
       waiting.get(e.data.id)?.(e.data.move)
       waiting.delete(e.data.id)
     }
   }
   const id = ++seq
-  return new Promise<M>((resolve) => {
+  return new Promise<M | null>((resolve) => {
     waiting.set(id, resolve as (m: unknown) => void)
     worker?.postMessage({ id, game, state, difficulty, seed })
   })

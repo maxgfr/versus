@@ -188,11 +188,11 @@ class Reversi extends TurnGame<State> {
     else return r.then((i) => this.botMove(i))
   }
 
-  private botMove(i: number): void {
+  private botMove(i: number | null): void {
     if (this.over || this.s.endedAt >= 0 || !this.isBot(this.s.turn)) return
     const legal = legalMoves(this.s.cells, this.s.turn)
     if (legal.length === 0) return
-    this.play(legal.some((m) => m.at === i) ? i : (legal[0] as { at: number }).at)
+    this.play(i !== null && legal.some((m) => m.at === i) ? i : (legal[0] as { at: number }).at)
   }
 
   /** Place a disc, turn over the rivals it brackets, then hand over (or pass). */

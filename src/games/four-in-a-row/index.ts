@@ -210,12 +210,15 @@ class FourInARow extends TurnGame<State> {
     else return r.then((col) => this.botDrop(col))
   }
 
-  private botDrop(col: number): void {
+  private botDrop(col: number | null): void {
     if (this.over || this.s.falling >= 0 || this.s.endedAt >= 0 || !this.isBot(this.s.turn)) return
     // A search that answered late must never drop into a full column.
     const legal = legalColumns(this.s.cells)
     if (legal.length === 0) return
-    this.drop(legal.includes(col) ? col : (legal[0] as number), hoverX(GEO, this.time, true))
+    this.drop(
+      col !== null && legal.includes(col) ? col : (legal[0] as number),
+      hoverX(GEO, this.time, true),
+    )
   }
 
   /** Start a disc falling into `col` for the side to move, from where it hovered. */

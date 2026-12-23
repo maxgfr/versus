@@ -10,11 +10,13 @@ self.onmessage = async (
   e: MessageEvent<{ id: number; game: string; state: unknown; difficulty: string; seed: number }>,
 ) => {
   const { id, game, state, difficulty, seed } = e.data
-  const load = mods[`../../games/${game}/ai.ts`]
-  if (!load) {
-    postMessage({ id, move: null })
-    return
+  let move: unknown = null
+  try {
+    const ai = await mods[`../../games/${game}/ai.ts`]?.()
+    move = ai?.choose(state, difficulty, seed) ?? null
+  } catch (err) {
+    // An answer either way: without one the computer would think for ever.
+    console.warn(err)
   }
-  const ai = await load()
-  postMessage({ id, move: ai.choose(state, difficulty, seed) })
+  postMessage({ id, move })
 }
