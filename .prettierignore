@@ -6,3 +6,5 @@ public/favicon.svg
 public/*.svg
 # The same file on every site of maxgfr.fr, kept byte for byte
 public/move.html
+# Plain pages for search engines, served as they are
+public/about

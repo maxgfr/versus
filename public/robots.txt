@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://versus.maxgfr.fr/sitemap.xml

@@ -101,8 +101,11 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,txt,woff2,webmanifest}'],
         navigateFallback: `${BASE}index.html`,
         // A page of its own, used once: it brings the data saved at the old address.
-        globIgnores: ['**/node_modules/**/*', 'move.html'],
-        navigateFallbackDenylist: [/^\/move\.html/],
+        // What search engines read is not part of the game either.
+        globIgnores: ['**/node_modules/**/*', 'move.html', 'about/**', 'robots.txt', 'og.png'],
+        navigateFallbackDenylist: [
+          /^\/(?:move\.html|about(?:\/|$)|robots\.txt|sitemap\.xml|og\.png)/,
+        ],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),

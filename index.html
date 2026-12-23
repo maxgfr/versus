@@ -7,11 +7,42 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
 
-    <title>versus — 2 player games on one phone</title>
+    <title>versus: over 100 two-player games to share on one phone</title>
     <meta
       name="description"
-      content="Over a hundred mini-games for two players face to face on one phone: board games, dice, reflex duels, air hockey, tanks and more. Play a friend, the computer, or online. Free, offline, no ads."
+      content="Put the phone flat between you and play face to face: board games, air hockey, tanks, reflex duels and quizzes for two. Free, offline, no ads and no account."
     />
+    <link rel="canonical" href="https://versus.maxgfr.fr/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="versus" />
+    <meta property="og:title" content="versus: over 100 two-player games to share on one phone" />
+    <meta
+      property="og:description"
+      content="Put the phone flat between you and play face to face: board games, air hockey, tanks, reflex duels and quizzes for two. Free, offline, no ads and no account."
+    />
+    <meta property="og:url" content="https://versus.maxgfr.fr/" />
+    <meta property="og:image" content="https://versus.maxgfr.fr/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "versus",
+        "url": "https://versus.maxgfr.fr/",
+        "description": "Put the phone flat between you and play face to face: board games, air hockey, tanks, reflex duels and quizzes for two. Free, offline, no ads and no account.",
+        "image": "https://versus.maxgfr.fr/og.png",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["en"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "sameAs": "https://github.com/maxgfr/versus",
+        "author": { "@type": "Person", "name": "Maxime Golfier", "url": "https://maxgfr.fr/" }
+      }
+    </script>
 
     <!-- Relative on purpose: the page always sits at the base. -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -27,7 +58,14 @@
   </head>
   <body>
     <div id="app"></div>
-    <noscript>versus is a set of games that run in your browser, so it needs JavaScript.</noscript>
+    <noscript>
+      <h1>versus, over 100 two-player games on one phone</h1>
+      <p>
+        Put the phone flat between you and play face to face: board games, air hockey, tanks, reflex
+        duels and quizzes. The games run in your browser, so versus needs JavaScript.
+      </p>
+      <p><a href="about/">The games, and how two people share one phone</a></p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
