@@ -1,5 +1,5 @@
 import { Joystick } from '../../core/controls.ts'
-import { BaseGame, type MatchSpec } from '../../core/game.ts'
+import { BaseGame, gapNote, type MatchSpec } from '../../core/game.ts'
 import type { Draw } from '../../core/render/draw.ts'
 import { floatFor } from '../../core/fx/fx.ts'
 import { lerp, Spring } from '../../core/fx/ease.ts'
@@ -120,10 +120,7 @@ class RacingCars extends BaseGame<State> {
     const w = winnerOf(s.cars)
     if (w) {
       const other = w.side === 0 ? s.cars[1] : s.cars[0]
-      const note =
-        other.finishT >= 0
-          ? `Won by ${(other.finishT - w.finishT).toFixed(2)} s`
-          : 'Across the line first'
+      const note = other.finishT >= 0 ? gapNote(other.finishT - w.finishT) : 'Across the line first'
       const { fx } = this.ctx
       fx.confetti(w.side)
       fx.flash(C.white, 0.35)

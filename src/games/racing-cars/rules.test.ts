@@ -251,6 +251,28 @@ describe('laps', () => {
     expect(lapOf(c, tr, 3)).toBe(1)
   })
 
+  it('two cars crossing in the same step keep the gap between them', () => {
+    const tr = trackFor(4)
+    const cars = [gridCar(tr, 0, 36), gridCar(tr, 1, 36)] as [Car, Car]
+    // The step brings each car 40 further, over a line that the first is closer to.
+    for (const [c, arc] of [
+      [cars[0], 200],
+      [cars[1], 600],
+    ] as const) {
+      const i = sampleAt(tr, arc)
+      const p = tr.pts[i] as Pt
+      c.x = p.x
+      c.y = p.y
+      c.arc = (tr.cum[i] ?? 0) - 40
+    }
+    cars[0].dist = 90
+    cars[1].dist = 70
+    stepRace(cars, tr, [NO_DRIVE, NO_DRIVE], STEP, 1, 0, 100, [])
+    expect(cars[0].finishT).toBeCloseTo(1 - STEP * 0.75, 6)
+    expect(cars[1].finishT).toBeCloseTo(1 - STEP * 0.25, 6)
+    expect(winnerOf(cars)?.side).toBe(0)
+  })
+
   it('the first car across the goal wins, ties go to the one further on', () => {
     const tr = trackFor(4)
     const a = gridCar(tr, 0, 36)

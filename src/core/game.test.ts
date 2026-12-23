@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type OptionSpec, optionValues } from './game.ts'
+import { gapNote, type OptionSpec, optionValues } from './game.ts'
 
 const SPECS: OptionSpec[] = [
   {
@@ -30,5 +30,14 @@ describe('optionValues', () => {
       lang: 'fr',
       words: 'off',
     })
+  })
+})
+
+describe('gapNote', () => {
+  it('never says that a race was won by nothing', () => {
+    expect(gapNote(0.42)).toBe('Won by 0.42 s')
+    expect(gapNote(0.01)).toBe('Won by 0.01 s')
+    expect(gapNote(0.004)).toBe('Won by less than 0.01 s')
+    expect(gapNote(0)).toBe('Won by less than 0.01 s')
   })
 })

@@ -131,6 +131,10 @@ export interface GameModule {
 
 export const STEP = 1 / 60
 
+/** The gap between the two finish times (seconds) for the result: a photo finish never reads 0.00. */
+export const gapNote = (gap: number): string =>
+  gap < 0.01 ? 'Won by less than 0.01 s' : `Won by ${gap.toFixed(2)} s`
+
 /** Other side. */
 export const other = (s: Side): Side => (s === 0 ? 1 : 0)
 

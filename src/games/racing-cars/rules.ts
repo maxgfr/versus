@@ -281,7 +281,11 @@ export function stepRace(
       c.laps = after
       ev.push({ k: 'lap', side: c.side, x: c.x, y: c.y, lap: after })
     }
-    if (c.finishT < 0 && c.dist >= goal) c.finishT = now
+    // When in this step the line was crossed, so two cars a frame apart have a real gap.
+    if (c.finishT < 0 && c.dist >= goal) {
+      const past = step > 0 ? Math.min(1, (c.dist - goal) / step) : 0
+      c.finishT = now - dt * past
+    }
   }
   // Cars bump each other: they are pushed apart, and only the part of their
   // speed that is aimed at each other is traded (a softer bump, not a brake).

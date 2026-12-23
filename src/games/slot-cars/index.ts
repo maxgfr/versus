@@ -1,6 +1,6 @@
 import { Button } from '../../core/controls.ts'
 import { frame } from '../../core/frame.ts'
-import { BaseGame, type MatchSpec } from '../../core/game.ts'
+import { BaseGame, gapNote, type MatchSpec } from '../../core/game.ts'
 import type { Draw } from '../../core/render/draw.ts'
 import { floatFor } from '../../core/fx/fx.ts'
 import { lerp, Spring } from '../../core/fx/ease.ts'
@@ -100,9 +100,7 @@ class SlotCars extends BaseGame<State> {
       const other = w === 0 ? s.cars[1] : s.cars[0]
       const winner = s.cars[w]
       const note =
-        other.finishT >= 0
-          ? `Won by ${(other.finishT - winner.finishT).toFixed(2)} s`
-          : 'Across the line first'
+        other.finishT >= 0 ? gapNote(other.finishT - winner.finishT) : 'Across the line first'
       const { fx } = this.ctx
       fx.confetti(w)
       fx.flash(C.white, 0.35)
