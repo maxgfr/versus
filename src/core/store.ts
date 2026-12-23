@@ -61,13 +61,71 @@ const defaults = (): Saved => ({
   rooms: [],
 })
 
+const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const isString = (v: unknown): v is string => typeof v === 'string'
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+/** The entries of `v` whose value passes `ok`. */
+function only<T>(v: unknown, ok: (x: unknown) => x is T): Record<string, T> {
+  if (!isObject(v)) return {}
+  return Object.fromEntries(Object.entries(v).filter((e): e is [string, T] => ok(e[1])))
+}
+
+/**
+ * What was saved, with the default in place of anything that is not what the
+ * app expects: one damaged field must not keep the arcade from opening, nor
+ * cost the players the others.
+ */
+function sane(parsed: Record<string, unknown>): Saved {
+  const d = defaults()
+  const s = isObject(parsed.settings) ? parsed.settings : {}
+  const flag = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback)
+  const pair = <T>(v: unknown, ok: (x: unknown) => x is T, fallback: [T, T]): [T, T] =>
+    Array.isArray(v) ? [ok(v[0]) ? v[0] : fallback[0], ok(v[1]) ? v[1] : fallback[1]] : fallback
+  const isOptions = (v: unknown): v is Record<string, string> =>
+    isObject(v) && Object.values(v).every(isString)
+  const isRoom = (r: unknown): r is RecentRoom =>
+    isObject(r) &&
+    isString(r.code) &&
+    /^[A-Z]{4}$/.test(r.code) &&
+    (r.role === 'host' || r.role === 'guest') &&
+    isNumber(r.at)
+  return {
+    ...parsed,
+    v: 1,
+    settings: {
+      ...s,
+      sound: flag(s.sound, d.settings.sound),
+      haptics: flag(s.haptics, d.settings.haptics),
+      difficulty:
+        s.difficulty === 'easy' || s.difficulty === 'hard' ? s.difficulty : d.settings.difficulty,
+      names: pair(s.names, isString, d.settings.names),
+      rememberRooms: flag(s.rememberRooms, d.settings.rememberRooms),
+    },
+    score: pair(parsed.score, isNumber, d.score),
+    favorites: Array.isArray(parsed.favorites) ? parsed.favorites.filter(isString) : d.favorites,
+    records: only(parsed.records, isNumber),
+    plays: only(parsed.plays, isNumber),
+    match: only(parsed.match, isNumber),
+    options: only(parsed.options, isOptions),
+    iosGuideSeen: flag(parsed.iosGuideSeen, d.iosGuideSeen),
+    rooms: Array.isArray(parsed.rooms) ? parsed.rooms.filter(isRoom) : d.rooms,
+  }
+}
+
+function parse(raw: string | null): Saved {
+  try {
+    const parsed: unknown = JSON.parse(raw ?? '')
+    return isObject(parsed) ? sane(parsed) : defaults()
+  } catch {
+    return defaults()
+  }
+}
+
 function load(): Saved {
   try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return defaults()
-    const parsed = JSON.parse(raw) as Partial<Saved>
-    const d = defaults()
-    return { ...d, ...parsed, settings: { ...d.settings, ...parsed.settings } }
+    return parse(localStorage.getItem(KEY))
   } catch {
     return defaults()
   }

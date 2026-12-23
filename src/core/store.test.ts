@@ -57,4 +57,36 @@ describe('store', () => {
     expect(store.options).toEqual({})
     expect(store.match).toEqual({ chess: 3 })
   })
+
+  it('keeps what is sound in a damaged save and puts the default in place of the rest', async () => {
+    const ls = storage(() => {})
+    ls.data.set(
+      'versus:v1',
+      JSON.stringify({
+        v: 1,
+        settings: { sound: false, names: null, difficulty: 'brutal' },
+        score: null,
+        favorites: 'chess',
+        records: { sudoku: 61.5, blocks: 'many' },
+        plays: [],
+        match: { chess: 3 },
+        options: { darts: { from: '301' }, golf: 7 },
+        rooms: [{ code: 'ABCD', role: 'host', at: 5 }, null],
+      }),
+    )
+    vi.stubGlobal('localStorage', ls)
+    const { store } = await import('./store.ts')
+    expect(store.settings).toMatchObject({
+      sound: false,
+      names: ['Red', 'Blue'],
+      difficulty: 'normal',
+    })
+    expect(store.score).toEqual([0, 0])
+    expect(store.favorites).toEqual([])
+    expect(store.records).toEqual({ sudoku: 61.5 })
+    expect(store.plays).toEqual({})
+    expect(store.match).toEqual({ chess: 3 })
+    expect(store.options).toEqual({ darts: { from: '301' } })
+    expect(store.rooms).toEqual([{ code: 'ABCD', role: 'host', at: 5 }])
+  })
 })
