@@ -48,3 +48,11 @@ it('installs a new version as soon as the players leave their game', async () =>
   go('/')
   expect(update).toHaveBeenCalledTimes(1)
 })
+
+it('never reloads the page under a tournament', async () => {
+  const { go } = await start('/tournament')
+  sw.onNeedRefresh()
+  expect(update).not.toHaveBeenCalled()
+  go('/')
+  expect(update).toHaveBeenCalledTimes(1)
+})

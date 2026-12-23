@@ -14,7 +14,8 @@ let pending = false
 let reload: ((reloadPage?: boolean) => Promise<void>) | null = null
 const found = new Set<() => void>()
 
-const inGame = () => location.hash.includes('/play/')
+/** A tournament plays its games at its own address, without `/play/`. */
+const inGame = () => location.hash.includes('/play/') || location.hash.startsWith('#/tournament')
 
 function apply(): void {
   // Never reload under a game: wait until the players leave it.
