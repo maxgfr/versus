@@ -77,7 +77,9 @@ class Triple extends BaseGame<State> {
         if (this.over) return
         const l = toLocal(side, p.x, p.y)
         const i = cardAt(grid, l.x, l.y)
-        if (i >= 0) this.tap(side, i)
+        // The rival just took this card and the next one is not down yet: the finger was after the old one.
+        const gone = s.took?.side === other(side) && this.time < (s.placedAt[i] ?? 0)
+        if (i >= 0 && !gone) this.tap(side, i)
       }
     }
   }

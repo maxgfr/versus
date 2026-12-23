@@ -402,3 +402,42 @@ describe('triple game', () => {
     expect(pickTriple(setFree(), rng)).toBeNull()
   })
 })
+
+it('a finger on a card the rival just took does not pick the card dealt in its place', () => {
+  const ctx = ctxFor([false, false], 'normal', 21)
+  const game = factory()
+  game.init(ctx)
+  const s = () => (game.snapshot() as { s: State }).s
+  let id = 0
+  const press = (side: Side, slot: number) => {
+    const c = tableGrid(s().table.length)[slot] as { x: number; y: number }
+    const p = frame(side, c.x, c.y)
+    ctx.input.player(side).press(++id, p.x, p.y)
+  }
+  const tick = () => {
+    game.update(1 / 60)
+    ctx.input.endStep()
+  }
+  for (let i = 0; i < 120; i++) tick()
+  const [i, j, k] = findSets(s().table)[0] as [number, number, number]
+  const strays = s()
+    .table.map((_, n) => n)
+    .filter((n) => ![i, j, k].includes(n))
+    .slice(0, 2)
+  for (const slot of strays) {
+    press(1, slot)
+    tick()
+  }
+  for (const slot of [i, j]) {
+    press(0, slot)
+    tick()
+  }
+  press(0, k)
+  tick()
+  expect(s().score).toEqual([1, 0])
+  // Blue was reaching for the same card, a moment too late: its slot is still empty.
+  press(1, k)
+  tick()
+  expect(s().sel[1]).toEqual(strays)
+  expect(s().score).toEqual([1, 0])
+})
