@@ -396,7 +396,8 @@ class FruitMerge extends BaseGame<State> {
       if (a.overAt < 0) this.ctx.fx.confetti()
       const score = a.jar.score
       const prev = store.records[RECORD]
-      const best = submitRecord(RECORD, score, false)
+      // The record compares scores of the default length only: a longer clock scores more.
+      const best = this.limit === match.default && submitRecord(RECORD, score, false)
       const note = best ? `New record: ${score}` : `Score ${score} · best ${prev ?? score}`
       this.finish(0, { note, delay: 2 })
       return

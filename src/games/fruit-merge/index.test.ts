@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { type GameContext, STEP } from '../../core/game.ts'
 import { PlayerInput } from '../../core/input.ts'
 import { Rng } from '../../core/rng.ts'
+import { store } from '../../core/store.ts'
 import createGame, { match } from './index.ts'
 
 /** Computer vs computer: no touches, and sound and sparks are no-ops. */
@@ -102,5 +103,34 @@ describe('fruit merge: input', () => {
     const fast = game.s.wells[0]?.jar.bodies[1]
     expect(fast?.vx).toBeGreaterThan(300)
     expect(fast?.vy).toBeGreaterThan(0)
+  })
+})
+
+describe('fruit merge: solo record', () => {
+  /** Drops fruit alone, all over the jar, until the clock ends. */
+  function solo(target: number) {
+    const red = new PlayerInput(0)
+    const ctx = botContext(target)
+    ctx.bots = [false, false]
+    ctx.input = { player: () => red } as unknown as GameContext['input']
+    const game = createGame()
+    game.init(ctx)
+    for (let n = 0; game.result === null && game.time < 400; n++) {
+      if (n % 30 === 0) red.press(n, 200 + ((n * 7) % 600), 900)
+      if (n % 30 === 2) red.release(n - 2)
+      game.update(STEP)
+      red.endStep()
+    }
+    return game.result
+  }
+
+  it('only counts games of the usual length: more time makes more points', () => {
+    delete store.records['fruit-merge']
+    const points = (note = '') => Number(/\d+/.exec(note)?.[0])
+    expect(points(solo(match.max)?.note)).toBeGreaterThan(0)
+    expect(store.records['fruit-merge']).toBeUndefined()
+    const usual = points(solo(match.default)?.note)
+    expect(usual).toBeGreaterThan(0)
+    expect(store.records['fruit-merge']).toBe(usual)
   })
 })
