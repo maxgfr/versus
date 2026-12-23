@@ -354,6 +354,7 @@ class Carrom extends TurnGame<State> {
   }
 
   override destroy(): void {
+    super.destroy()
     this.gone = true
   }
 

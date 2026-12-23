@@ -174,6 +174,12 @@ export abstract class TurnGame<S extends TurnState> extends BaseGame<S> {
     this.stepTurn(dt, this.turnTap())
   }
 
+  /** The players left, or started over: a search still running must not play into the next game. */
+  override destroy(): void {
+    super.destroy()
+    waiting.clear()
+  }
+
   /** Pills at both edges: the player to move glows. */
   protected drawTurns(g: Draw, text?: [string | undefined, string | undefined], live = true): void {
     for (const side of [0, 1] as Side[]) {

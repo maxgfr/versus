@@ -1,3 +1,4 @@
+import type { GameContext } from '../../core/game.ts'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 class FakeWorker {
@@ -48,4 +49,31 @@ it('answers even when the search of a game throws', async () => {
   await scope.onmessage?.({ data })
   expect(post).toHaveBeenCalledWith({ id: 7, move: null })
   quiet.mockRestore()
+})
+
+it('forgets the move of a game the players have left', async () => {
+  const { TurnGame, think } = await import('./index.ts')
+  class Game extends TurnGame<{ turn: 0 | 1 }> {
+    played = 0
+    setup() {
+      return { turn: 1 as const }
+    }
+    render() {}
+    stepTurn() {}
+    botPlay() {
+      return think('chess', {}, 'hard', 1).then(() => void this.played++)
+    }
+  }
+  const game = new Game()
+  game.init({
+    bots: [false, true],
+    difficulty: 'hard',
+    rng: { range: () => 0 },
+  } as unknown as GameContext)
+  for (let i = 0; i < 60; i++) game.update(1 / 60)
+  const { id } = FakeWorker.last.sent[0] as { id: number }
+  game.destroy()
+  FakeWorker.last.onmessage?.({ data: { id, move: 'e5' } })
+  await Promise.resolve()
+  expect(game.played).toBe(0)
 })
