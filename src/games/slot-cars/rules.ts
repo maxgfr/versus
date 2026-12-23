@@ -274,8 +274,16 @@ export function stepCars(
       c.laps = laps
       ev.push({ k: 'lap', side: c.side, x: at.x, y: at.y, lap: laps })
     }
-    if (c.laps >= goal && c.finishT < 0) c.finishT = now
+    // The moment inside the step when it crossed, so a photo finish goes to the faster car.
+    if (c.laps >= goal && c.finishT < 0)
+      c.finishT = now - Math.min(dt, (c.s - goal * lane.len) / Math.max(c.v, 1e-6))
   }
+}
+
+/** Both cars crossed the line at the same moment: two plain presses held all the way do. */
+export function deadHeat(cars: readonly Car[]): boolean {
+  const [a, b] = cars
+  return !!a && !!b && a.finishT >= 0 && b.finishT >= 0 && Math.abs(a.finishT - b.finishT) < 1e-6
 }
 
 /** The car that finished first, or null while the race goes on. */

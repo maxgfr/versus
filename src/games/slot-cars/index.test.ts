@@ -48,3 +48,32 @@ describe('slot cars: match length', () => {
     expect(match.unit).toBe('rounds')
   })
 })
+
+describe('slot cars: photo finish', () => {
+  /** Two fingers on the triggers, the second one put down `late` steps after the first. */
+  function race(late: number) {
+    const players = [new PlayerInput(0), new PlayerInput(1)] as const
+    const game = createGame()
+    game.init({
+      ...botContext(1),
+      mode: '2p',
+      bots: [false, false],
+      input: { player: (side: 0 | 1) => players[side] } as unknown as GameContext['input'],
+    })
+    for (let i = 0; game.result === null && game.time < 60; i++) {
+      if (i === late) players[0].press(1, 810, 1688)
+      if (i === 0) players[1].press(2, 190, 112)
+      game.update(STEP)
+      for (const p of players) p.endStep()
+    }
+    return game.result
+  }
+
+  it('is a draw when both hold the trigger all the way, not a win for red', () => {
+    expect(race(0)).toMatchObject({ winner: 'draw', note: 'Dead heat' })
+  })
+
+  it('goes to the car that got away first', () => {
+    expect(race(2)?.winner).toBe(1)
+  })
+})

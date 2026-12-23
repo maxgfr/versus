@@ -9,7 +9,7 @@ import { W } from '../../core/stage.ts'
 import { C, SIDE } from '../../core/render/palette.ts'
 import { SlotBot } from './bot.ts'
 import { danger, renderSlot, type ThrottleLook } from './render.ts'
-import { type Car, type Ev, newCar, stepCars, winnerOf } from './rules.ts'
+import { type Car, deadHeat, type Ev, newCar, stepCars, winnerOf } from './rules.ts'
 
 export interface State {
   /** Red then blue, one lane each. */
@@ -90,6 +90,11 @@ class SlotCars extends BaseGame<State> {
     const s = this.s
     this.drive(dt)
     if (this.time < s.go) return
+    if (deadHeat(s.cars)) {
+      this.ctx.fx.flash(C.white, 0.35)
+      this.finish('draw', { note: 'Dead heat', delay: DELAY })
+      return
+    }
     const w = winnerOf(s.cars)
     if (w !== null) {
       const other = w === 0 ? s.cars[1] : s.cars[0]
