@@ -300,6 +300,13 @@ export class Session {
         if (this.game.result && this.phase === 'play') this.showResult(this.game.result)
       })
     }
+    // The browser's Back button leaves the game without a word from exit(). Heard
+    // before the router (capture), which destroys this session.
+    const back = () => {
+      if (!location.hash.includes('/play/')) link.send('quit')
+    }
+    window.addEventListener('popstate', back, { capture: true })
+    this.offs.push(() => window.removeEventListener('popstate', back, { capture: true }))
     // A lost "ready" would leave both phones waiting: repeat it until the countdown.
     const again = window.setInterval(() => {
       if (this.phase === 'ready' && this.ready[this.local]) link.send('ready')

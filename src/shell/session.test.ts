@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Game, GameContext, Result } from '../core/game.ts'
+import type { Link } from '../core/net/link.ts'
 import type { GameMeta } from '../registry.ts'
 import { type FakeElement, type FakePage, fakePage } from './fake-page.ts'
 import type { Session, SessionOpts } from './session.ts'
@@ -122,4 +123,37 @@ it('does not count the taps made before GO', async () => {
   await page.pass(3000)
   expect(game.steps).toBeGreaterThan(0)
   expect(game.presses).toBe(1)
+})
+
+/** The link to the other phone: what was sent, and a way to receive. */
+function fakeLink(role: 'host' | 'guest') {
+  const handlers = new Map<string, (d: unknown) => void>()
+  const sent: string[] = []
+  const link = {
+    code: 'ABCD',
+    role,
+    connected: true,
+    relayed: false,
+    send: (type: string) => void sent.push(type),
+    on: (type: string, fn: (d: unknown) => void) => {
+      handlers.set(type, fn)
+      return () => handlers.delete(type)
+    },
+    watch: () => () => {},
+  }
+  return {
+    link: link as unknown as Link,
+    sent,
+    receive: (type: string, d?: unknown) => handlers.get(type)?.(d),
+  }
+}
+
+it('tells the friend when the Back button leaves an online game', async () => {
+  const { link, sent } = fakeLink('guest')
+  location.hash = '#/online/ABCD/play/counter'
+  await open({ mode: 'online', link })
+  expect(sent).not.toContain('quit')
+  location.hash = '#/online/ABCD'
+  page.window.dispatchEvent(new Event('popstate'))
+  expect(sent.filter((t) => t === 'quit')).toHaveLength(1)
 })
