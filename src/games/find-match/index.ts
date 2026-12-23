@@ -72,7 +72,13 @@ class FindMatchGame extends BaseGame<State> {
   protected step(_dt: number): void {
     const s = this.s
     this.land()
-    for (const side of [0, 1] as Side[]) {
+    const acts = (side: Side) =>
+      this.isBot(side)
+        ? s.botAt[side] >= 0 && this.time >= s.botAt[side]
+        : this.ctx.input.player(side).downs.length > 0
+    // Both on the same step: a coin flip decides who was first, not the colour.
+    const order: Side[] = acts(0) && acts(1) && this.ctx.rng.chance(0.5) ? [1, 0] : [0, 1]
+    for (const side of order) {
       if (this.isBot(side)) {
         if (s.botAt[side] >= 0 && this.time >= s.botAt[side]) {
           s.botAt[side] = -1

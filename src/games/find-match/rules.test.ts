@@ -229,3 +229,32 @@ describe('find match race', () => {
     expect(champion(s)).toBeNull()
   })
 })
+
+describe('find match photo finish', () => {
+  /** A deal where the card red plays changes what blue has to find. */
+  const late = () => {
+    for (let seed = 1; ; seed++) {
+      const rng = new Rng(seed)
+      const s = newFind(rng, 0)
+      const blue = target(s, 1)
+      expect(tap(s, 0, target(s, 0), 5, rng)).toBe('hit')
+      if (target(s, 1) !== blue) return { rng, s, blue }
+    }
+  }
+
+  it('does not freeze a side whose symbol was right until the rival covered the centre', () => {
+    const { rng, s, blue } = late()
+    expect(tap(s, 1, blue, 5.1, rng)).toBe('ignored')
+    expect(s.score).toEqual([1, 0])
+    // Free to look for the new one at once.
+    expect(tap(s, 1, target(s, 1), 5.3, rng)).toBe('hit')
+  })
+
+  it('still freezes a side that taps it long after, or any other wrong symbol', () => {
+    const a = late()
+    expect(tap(a.s, 1, a.blue, 6, a.rng)).toBe('miss')
+    const b = late()
+    const wrong = b.s.own[1].items.find((it) => it.s !== b.blue && it.s !== target(b.s, 1))
+    expect(tap(b.s, 1, wrong?.s ?? -1, 5.1, b.rng)).toBe('miss')
+  })
+})

@@ -1,4 +1,4 @@
-import type { Side } from '../../core/game.ts'
+import { other, type Side } from '../../core/game.ts'
 import type { Rng } from '../../core/rng.ts'
 
 /**
@@ -12,6 +12,8 @@ export const ORDER = 7
 export const TARGET = 10
 /** Seconds a side is frozen after a wrong symbol. */
 export const FREEZE = 1
+/** Seconds a tap still counts as meant for the centre card the rival has just covered. */
+export const LATE = 0.42
 /** Card radius, in world units (cards are round, as in Spot-it). */
 export const CARD_R = 240
 
@@ -197,6 +199,8 @@ export interface FindState {
   /** Game time the centre card last changed, and whose card it was (-1 / null before any). */
   flyAt: number
   flySide: Side | null
+  /** What each side had to find before the centre card last changed (-1 before any). */
+  was: [number, number]
   /** Last tap per side: when, the symbol it hit, and whether it was right (1 hit, 0 miss, -1 none). */
   tapAt: [number, number]
   tapSym: [number, number]
@@ -215,6 +219,7 @@ export function newFind(rng: Rng, now: number): FindState {
     dealAt: [now, now],
     flyAt: -1,
     flySide: null,
+    was: [-1, -1],
     tapAt: [-10, -10],
     tapSym: [-1, -1],
     tapKind: [-1, -1],
@@ -230,7 +235,8 @@ export type Tap = 'hit' | 'miss' | 'ignored'
 
 /**
  * A side taps symbol `sym` on its card. The right one: +1, its card becomes the
- * centre and a new card is dealt to it. Any other: a second of lock-out.
+ * centre and a new card is dealt to it. Any other: a second of lock-out, except
+ * the symbol that was right until the rival covered the centre card a moment ago.
  */
 export function tap(
   s: FindState,
@@ -242,13 +248,17 @@ export function tap(
 ): Tap {
   if (sym < 0) return 'ignored'
   if (s.frozen[side] >= 0 && now < s.frozen[side]) return 'ignored'
+  const right = sym === target(s, side)
+  if (!right && s.flySide === other(side) && now - s.flyAt < LATE && sym === s.was[side])
+    return 'ignored'
   s.tapAt[side] = now
   s.tapSym[side] = sym
-  if (sym !== target(s, side)) {
+  if (!right) {
     s.frozen[side] = now + FREEZE
     s.tapKind[side] = 0
     return 'miss'
   }
+  s.was = [target(s, 0), target(s, 1)]
   s.score[side]++
   s.tapKind[side] = 1
   s.centre = s.own[side]
@@ -270,8 +280,8 @@ function nextCard(s: FindState, rng: Rng, side: Side, now: number, spread: numbe
   if (line !== undefined) return layoutCard(rng, line, spread)
   // Only reached if a match runs past the whole deck: pick any other card.
   let pick = 0
-  const other = s.own[side === 0 ? 1 : 0].line
-  while (pick === s.centre.line || pick === other) pick++
+  const rival = s.own[other(side)].line
+  while (pick === s.centre.line || pick === rival) pick++
   return layoutCard(rng, pick, spread)
 }
 
