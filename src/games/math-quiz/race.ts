@@ -10,6 +10,7 @@ import {
   champion,
   due,
   press,
+  settleVoid,
   TARGET,
   type Answer,
   type Question,
@@ -83,19 +84,55 @@ export abstract class QuizRace<Q extends Answer, S extends State<Q>> extends Bas
       this.ctx.audio.play('pop', 1 + this.ctx.rng.range(-0.05, 0.05))
       this.ctx.audio.play('whoosh', 1.3)
     }
-    for (const side of [0, 1] as Side[]) {
-      if (this.isBot(side)) {
-        if (s.botAt[side] >= 0 && this.time >= s.botAt[side]) {
-          s.botAt[side] = -1
-          this.answer(side, s.botIdx[side])
-        }
-        continue
-      }
-      for (const p of this.ctx.input.player(side).downs) {
-        const i = optionAt(side, p.x, p.y)
-        if (i >= 0) this.answer(side, i)
-      }
+    // Read both sides before judging either: nobody is first within one step.
+    const picks = ([0, 1] as Side[]).map((side) => this.picks(side)) as [number[], number[]]
+    if (this.bothRight(picks)) {
+      this.sameTime(picks)
+      return
     }
+    for (const side of [0, 1] as Side[]) for (const i of picks[side]) this.answer(side, i)
+  }
+
+  /** The buttons `side` pressed in this step, in order. */
+  private picks(side: Side): number[] {
+    const s = this.s
+    if (this.isBot(side)) {
+      if (s.botAt[side] < 0 || this.time < s.botAt[side]) return []
+      s.botAt[side] = -1
+      return [s.botIdx[side]]
+    }
+    return this.ctx.input
+      .player(side)
+      .downs.map((p) => optionAt(side, p.x, p.y))
+      .filter((i) => i >= 0)
+  }
+
+  private bothRight(picks: [number[], number[]]): boolean {
+    const s = this.s
+    return (
+      !s.done &&
+      ([0, 1] as Side[]).every(
+        (side) => !s.locked[side] && s.choices[side][picks[side][0] ?? -1] === s.q.answer,
+      )
+    )
+  }
+
+  /** Both found it in the same step: nobody scores, and the next question is coming. */
+  private sameTime(picks: [number[], number[]]): void {
+    const s = this.s
+    settleVoid(s, this.time)
+    const fx = this.ctx.fx
+    for (const side of [0, 1] as Side[]) {
+      const idx = picks[side][0] as number
+      s.pressAt[side] = this.time
+      s.pressIdx[side] = idx
+      s.pressOk[side] = true
+      const b = optionCentre(side, idx)
+      fx.ring(b.x, b.y, C.yellow, 190)
+      const c = frame(side, 500, GRID_MID_Y)
+      fx.float('Same time!', c.x, c.y, C.white, 64, side)
+    }
+    this.ctx.audio.play('draw')
   }
 
   private answer(side: Side, idx: number): void {

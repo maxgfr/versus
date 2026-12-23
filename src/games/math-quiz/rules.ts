@@ -185,13 +185,16 @@ export function press(
   }
   s.score[side] -= penalty
   s.locked[side] = true
-  if (s.locked[0] && s.locked[1]) {
-    s.done = true
-    s.winner = null
-    s.doneAt = now
-    s.dealAt = now + VOID_DELAY
-  }
+  if (s.locked[0] && s.locked[1]) settleVoid(s, now)
   return 'wrong'
+}
+
+/** Settle the question with no point for anyone. */
+export function settleVoid(s: QuizState<Answer>, now: number): void {
+  s.done = true
+  s.winner = null
+  s.doneAt = now
+  s.dealAt = now + VOID_DELAY
 }
 
 /** The side that has reached the target, if any. */
