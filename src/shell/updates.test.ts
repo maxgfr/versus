@@ -56,3 +56,15 @@ it('never reloads the page under a tournament', async () => {
   go('/')
   expect(update).toHaveBeenCalledTimes(1)
 })
+
+it('lets a game finish when another tab installs the new version', async () => {
+  const { go } = await start('/play/chess')
+  sw.onNeedRefresh()
+  // Without this callback, the library reloads the page by itself.
+  expect(sw.onNeedReload).toBeTypeOf('function')
+  sw.onNeedReload?.()
+  expect(location.reload).not.toHaveBeenCalled()
+  go('/')
+  expect(location.reload).toHaveBeenCalledTimes(1)
+  expect(update).not.toHaveBeenCalled()
+})

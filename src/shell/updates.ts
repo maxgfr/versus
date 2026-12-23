@@ -11,6 +11,8 @@ import { toast } from './toast.ts'
 const UPDATED_KEY = 'versus.updated'
 let reg: ServiceWorkerRegistration | undefined
 let pending = false
+/** Another tab installed the new version: this page is old and must reload. */
+let stale = false
 let reload: ((reloadPage?: boolean) => Promise<void>) | null = null
 const found = new Set<() => void>()
 
@@ -19,7 +21,12 @@ const inGame = () => location.hash.includes('/play/') || location.hash.startsWit
 
 function apply(): void {
   // Never reload under a game: wait until the players leave it.
-  if (!pending || !reload || inGame()) return
+  if (inGame()) return
+  if (stale) {
+    location.reload()
+    return
+  }
+  if (!pending || !reload) return
   pending = false
   try {
     sessionStorage.setItem(UPDATED_KEY, '1')
@@ -47,6 +54,10 @@ export function startUpdates(): void {
       onNeedRefresh() {
         pending = true
         for (const f of found) f()
+        apply()
+      },
+      onNeedReload() {
+        stale = true
         apply()
       },
       onOfflineReady() {
