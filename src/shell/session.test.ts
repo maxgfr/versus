@@ -1,0 +1,101 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { Game, GameContext, Result } from '../core/game.ts'
+import type { GameMeta } from '../registry.ts'
+import { type FakeElement, type FakePage, fakePage } from './fake-page.ts'
+import type { Session, SessionOpts } from './session.ts'
+
+/** A game that only counts what the shell gives it. */
+class Counter implements Game {
+  result: Result | null = null
+  steps = 0
+  presses = 0
+  ctx!: GameContext
+  init(ctx: GameContext): void {
+    this.ctx = ctx
+  }
+  update(): void {
+    this.steps++
+    this.presses += this.ctx.input.player(0).downs.length
+  }
+  render(): void {}
+  snapshot(): unknown {
+    return {}
+  }
+  restore(): void {}
+  destroy(): void {}
+}
+
+const meta: GameMeta = {
+  id: 'counter',
+  name: 'Counter',
+  family: 'reflex',
+  glyph: '1',
+  rules: 'Count.',
+  online: true,
+  upright: false,
+  teams: false,
+  ai: true,
+}
+
+let page: FakePage
+let session: Session | null = null
+let game: Counter
+
+beforeEach(() => {
+  vi.resetModules()
+  vi.useFakeTimers()
+  page = fakePage()
+})
+
+afterEach(() => {
+  session?.destroy()
+  session = null
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+async function open(o: Partial<SessionOpts> = {}): Promise<Session> {
+  const mod = await import('./session.ts')
+  session = new mod.Session(page.app as unknown as HTMLElement, {
+    meta,
+    factory: () => (game = new Counter()),
+    mode: '2p',
+    link: null,
+    onExit: () => {},
+    ...o,
+  })
+  return session
+}
+
+const button = (name: string): FakeElement => {
+  const b = page.app
+    .querySelectorAll('button')
+    .find((e) => e.textContent === name || e.getAttribute('aria-label') === name)
+  if (!b) throw new Error(`no button ${name}`)
+  return b
+}
+
+function bothReady(): void {
+  for (const b of page.app.querySelectorAll('.ready-btn')) b.press()
+}
+
+const count = () => page.app.querySelector('.count')?.textContent
+
+it('waits for the players when the phone goes to the background during the countdown', async () => {
+  await open()
+  bothReady()
+  await page.pass(700)
+  expect(count()).toBe('22')
+  page.hide(true)
+  await page.pass(5000)
+  page.hide(false)
+  await page.pass(500)
+  expect(game.steps).toBe(0)
+  button('Resume').press()
+  // The count starts over: nobody has a finger on the glass yet.
+  await page.pass(200)
+  expect(count()).toBe('33')
+  expect(game.steps).toBe(0)
+  await page.pass(3000)
+  expect(game.steps).toBeGreaterThan(0)
+})

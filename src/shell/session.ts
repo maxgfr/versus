@@ -128,7 +128,7 @@ export class Session {
       (a, fdt) => this.frame(a, fdt),
     )
     this.loop.onHidden = () => {
-      if (this.phase === 'play' && !this.paused) this.pause(true)
+      if (this.phase !== 'result' && this.phase !== 'ready' && !this.paused) this.pause(true)
     }
     const pauseBtn = h('button.pause-btn', { 'aria-label': 'Pause' }, icon('pause'))
     onTap(pauseBtn, () => this.pause(true))
@@ -570,15 +570,21 @@ export class Session {
     const flip = this.o.mode === '2p'
     const el = h('div.count')
     this.root.append(el)
-    for (const n of ['3', '2', '1', 'GO!']) {
-      if (this.disposed || round !== this.rounds) break
+    const left = () => this.disposed || round !== this.rounds
+    const beats = ['3', '2', '1', 'GO!']
+    for (let i = 0; i < beats.length && !left(); i++) {
+      const n = beats[i] as string
       const mk = (top: boolean) => h(`div.half${top ? '.top' : ''}`, h('span.count-n', n))
       el.replaceChildren(...(flip ? [mk(true), mk(false)] : [h('div.half', h('span.count-n', n))]))
       audio.play(n === 'GO!' ? 'go' : 'count')
       await sleep(n === 'GO!' ? 450 : 650)
+      if (!this.paused) continue
+      // Paused (or the phone was put away): count again from 3 once they are back.
+      while (this.paused && !left()) await sleep(100)
+      i = -1
     }
     el.remove()
-    if (this.disposed || round !== this.rounds) return
+    if (left()) return
     if (this.phase === 'count') this.phase = 'play'
   }
 
