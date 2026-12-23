@@ -71,6 +71,15 @@ export class PlayerInput {
     this.downs = this.downs.filter((d) => d !== p)
   }
 
+  /**
+   * Play starts now: forget what was tapped before it. A finger still on the
+   * glass counts as pressed on the first step.
+   */
+  begin(): void {
+    this.downs = this.downs.filter((p) => this.held.get(p.id) === p)
+    this.ups = []
+  }
+
   releaseAll(): void {
     // Deleting the current entry while iterating a Map is safe.
     for (const id of this.held.keys()) this.release(id)

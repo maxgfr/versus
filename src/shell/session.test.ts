@@ -99,3 +99,27 @@ it('waits for the players when the phone goes to the background during the count
   await page.pass(3000)
   expect(game.steps).toBeGreaterThan(0)
 })
+
+it('does not count the taps made before GO', async () => {
+  await open()
+  bothReady()
+  await page.pass(700)
+  const canvas = page.app.querySelector('canvas') as FakeElement
+  const touch = (type: string, pointerId: number) =>
+    canvas.dispatchEvent(
+      Object.assign(new Event(type, { cancelable: true }), {
+        pointerId,
+        clientX: 200,
+        clientY: 700,
+      }),
+    )
+  for (let id = 1; id <= 6; id++) {
+    touch('pointerdown', id)
+    touch('pointerup', id)
+  }
+  // This finger stays down: it is pressing when the game starts.
+  touch('pointerdown', 7)
+  await page.pass(3000)
+  expect(game.steps).toBeGreaterThan(0)
+  expect(game.presses).toBe(1)
+})

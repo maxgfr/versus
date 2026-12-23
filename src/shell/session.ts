@@ -585,7 +585,9 @@ export class Session {
     }
     el.remove()
     if (left()) return
-    if (this.phase === 'count') this.phase = 'play'
+    if (this.phase !== 'count') return
+    for (const player of this.input.players) player.begin()
+    this.phase = 'play'
   }
 
   private showResult(r: Result): void {
