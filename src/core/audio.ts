@@ -148,7 +148,8 @@ export class Audio {
       const d = this.noise.getChannelData(0)
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1
     }
-    if (this.ac.state === 'suspended') void this.ac.resume()
+    // Safari calls it 'interrupted' after a phone call or a locked screen, not 'suspended'.
+    if (this.ac.state !== 'running') void this.ac.resume().catch(() => {})
   }
 
   /** `pitch` multiplies every frequency (1 = as designed); a little variation keeps repeats alive. */

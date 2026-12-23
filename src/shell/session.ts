@@ -672,7 +672,10 @@ export class Session {
     this.loop.paused = true
     if (notify && this.o.mode === 'online') this.o.link?.send('pause')
     const resume = h('button.btn.big.tile.live', icon('play'), 'Resume')
-    onTap(resume, () => this.resume(true))
+    onTap(resume, () => {
+      audio.unlock()
+      this.resume(true)
+    })
     const restart = h('button.btn.tile.ghost', icon('refresh'), 'Restart')
     onTap(restart, () => {
       this.closePause()
