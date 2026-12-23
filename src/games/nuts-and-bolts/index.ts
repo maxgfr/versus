@@ -206,6 +206,22 @@ class NutsAndBolts extends PuzzleRace<State> {
     else this.matchWon(side)
   }
 
+  /** Both boards were sorted in the same step: a drawn match, or a round that nobody takes. */
+  protected override deadHeat(): void {
+    if (this.over || this.s.nextAt >= 0) return
+    this.s.endAt = this.time
+    if (this.target <= 1) {
+      super.deadHeat()
+      return
+    }
+    for (const r of this.s.race) {
+      r.done = this.time
+      r.progress = 1
+    }
+    this.s.nextAt = this.time + ROUND_GAP
+    this.ctx.audio.play('draw')
+  }
+
   /** A round is won: its ending plays and the banner shows, then the next puzzle. */
   private roundWon(side: Side): void {
     const r = this.s.race[side]
@@ -248,7 +264,8 @@ class NutsAndBolts extends PuzzleRace<State> {
     const b = this.s.boards[side]
     if (b.solvedAt >= 0) {
       // The last run is still screwing down: the win lands with it.
-      if (this.time >= b.solvedAt + (b.move?.dur ?? MOVE_T)) this.complete(side)
+      if (this.time >= b.solvedAt + (b.move?.dur ?? MOVE_T))
+        this.decide(side, () => this.complete(side))
       return
     }
     if (b.deadAt >= 0) {
@@ -560,9 +577,10 @@ class NutsAndBolts extends PuzzleRace<State> {
     if (this.target <= 1) return
     for (const side of [0, 1] as Side[]) pips(g, side, this.s.wins[side], this.target)
     const w = this.s.roundWinner
-    if (this.s.nextAt >= 0 && w !== null) {
+    if (this.s.nextAt >= 0) {
       const a = Math.min(1, (this.time - this.s.endAt) * 4)
-      banner(g, undefined, `${this.ctx.names[w]} takes the round`, MID, { size: 58, alpha: a })
+      const text = w === null ? 'Draw round' : `${this.ctx.names[w]} takes the round`
+      banner(g, undefined, text, MID, { size: 58, alpha: a })
     }
   }
 }

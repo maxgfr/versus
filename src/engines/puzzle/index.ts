@@ -14,7 +14,8 @@
  *   or the whole stage in solo (1000 × 1800). y = 0 is the far edge, `HEADER`
  *   units are taken by the timer bar. `stepSide(side, dt, taps)` receives this
  *   step's presses already in local coords; `renderPanel(g, side, w, h)` draws.
- * - Call `this.complete(side)` when a side has solved it, `this.penalize(side, s)`
+ * - Call `this.decide(side, () => this.complete(side))` when a side has solved it (so
+ *   that two sides done in the same step tie), `this.penalize(side, s)`
  *   for a mistake, and return 0..1 from `progressOf(side)`.
  * - `keypad()` / `keyAt()` lay out and hit-test an on-canvas number pad.
  */
@@ -122,6 +123,8 @@ export function drawKeys(
 export abstract class PuzzleRace<S extends RaceBase> extends BaseGame<S> {
   frames!: [Frame, Frame]
   solo = false
+  /** Who takes the race in the step being played, held back until both sides have played it. */
+  private verdicts: { winner: Side; end: () => void }[] | null = null
   /** Records key (lower time is better). */
   protected abstract recordId: string
   protected cap: number | null = null
@@ -178,7 +181,48 @@ export abstract class PuzzleRace<S extends RaceBase> extends BaseGame<S> {
     this.finish(side, { note: `Solved in ${fmtTime(t)}`, delay: 1.2 })
   }
 
+  /**
+   * `winner` takes the race: `end` says so, once the other side has played this
+   * step too. When that side ends the race the other way, neither was first.
+   */
+  protected decide(winner: Side, end: () => void): void {
+    if (this.verdicts && !this.solo) this.verdicts.push({ winner, end })
+    else end()
+  }
+
+  /** Both sides solved it in the same step. */
+  protected deadHeat(): void {
+    for (const r of this.s.race) {
+      r.done = this.time
+      r.progress = 1
+    }
+    this.ctx.audio.play('coin')
+    this.finish('draw', { note: `Dead heat in ${fmtTime(this.elapsed(0))}`, delay: 1.4 })
+  }
+
   protected step(dt: number): void {
+    this.verdicts = []
+    this.stepSides(dt)
+    const verdicts = this.verdicts
+    this.verdicts = null
+    if (this.over) return
+    const first = verdicts[0]
+    if (first) {
+      if (verdicts.some((v) => v.winner !== first.winner)) this.deadHeat()
+      else first.end()
+      return
+    }
+    if (this.cap !== null && this.time >= this.cap) {
+      const [a, b] = this.s.race
+      if (this.solo) this.finish(0, { note: 'Out of time' })
+      else
+        this.finish(a.progress === b.progress ? 'draw' : a.progress > b.progress ? 0 : 1, {
+          note: 'Time up',
+        })
+    }
+  }
+
+  private stepSides(dt: number): void {
     for (const side of this.sides()) {
       const r = this.s.race[side]
       if (r.done !== null) continue
@@ -187,14 +231,6 @@ export abstract class PuzzleRace<S extends RaceBase> extends BaseGame<S> {
       this.stepSide(side, dt, taps)
       if (this.over) return
       r.progress = this.progressOf(side)
-    }
-    if (this.cap !== null && !this.over && this.time >= this.cap) {
-      const [a, b] = this.s.race
-      if (this.solo) this.finish(0, { note: 'Out of time' })
-      else
-        this.finish(a.progress === b.progress ? 'draw' : a.progress > b.progress ? 0 : 1, {
-          note: 'Time up',
-        })
     }
   }
 

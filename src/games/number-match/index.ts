@@ -277,7 +277,7 @@ class NumberMatch extends PuzzleRace<State> {
       }
     }
     this.check(side)
-    if (left(b.vals) === 0) this.complete(side)
+    if (left(b.vals) === 0) this.decide(side, () => this.complete(side))
   }
 
   /** Refresh whether a side has a pair left, and whether it is out of moves for good. */

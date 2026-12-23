@@ -472,7 +472,7 @@ class Solitaire extends PuzzleRace<State> {
       this.ctx.fx.burst(p.x, p.y, C.white, { count: 6, speed: 160, size: 7, life: 0.3 })
     }
     if (home(b) === CARDS) {
-      this.solved(side)
+      this.decide(side, () => this.solved(side))
       return
     }
     this.checkStuck(side)

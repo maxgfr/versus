@@ -131,13 +131,14 @@ class TapMatch extends PuzzleRace<State> {
   private dealRace(round: number, at: number): State {
     this.derive(round)
     const n = this.lay.tiles.length
-    const board = (): Board => ({
+    const board = (side: Side): Board => ({
       taken: Array.from({ length: n }, () => false),
       takenAt: Array.from({ length: n }, () => -10),
       left: n,
       tray: [],
       clear: null,
-      botT: 0,
+      // Two computers would otherwise tie every race: the second starts a little later.
+      botT: side * -0.1,
       lostAt: -1,
       solvedAt: -1,
       combo: 0,
@@ -147,7 +148,7 @@ class TapMatch extends PuzzleRace<State> {
     })
     return {
       race: newRace(),
-      boards: [board(), board()],
+      boards: [board(0), board(1)],
       endAt: -1,
       wins: [0, 0],
       round,
@@ -208,6 +209,14 @@ class TapMatch extends PuzzleRace<State> {
     super.complete(side)
   }
 
+  /** Both cleared the stack in the same step, or both filled their tray. */
+  protected override deadHeat(): void {
+    this.s.endAt = this.time
+    if (this.s.boards.every((b) => b.lostAt >= 0))
+      this.finish('draw', { note: 'Both trays full', delay: 2 })
+    else super.deadHeat()
+  }
+
   /**
    * The engine ends a race through `finish` (cleared, or a tray filled up). In a
    * longer match that is a round: its winner takes it, the match ends at the
@@ -248,7 +257,8 @@ class TapMatch extends PuzzleRace<State> {
   protected stepSide(side: Side, dt: number, taps: { x: number; y: number }[]): void {
     const b = this.s.boards[side]
     if (b.solvedAt >= 0) {
-      if (this.time >= b.solvedAt + FLY + SQUEEZE + POP * 0.5) this.complete(side)
+      if (this.time >= b.solvedAt + FLY + SQUEEZE + POP * 0.5)
+        this.decide(side, () => this.complete(side))
       return
     }
     if (this.isBot(side)) {
@@ -265,7 +275,7 @@ class TapMatch extends PuzzleRace<State> {
       const i = tileAt(this.lay, b.taken, geo, t.x, t.y)
       if (i >= 0) this.take(side, i)
       else this.nudge(side, tileAt(this.lay, b.taken, geo, t.x, t.y, true))
-      if (this.over || b.solvedAt >= 0) return
+      if (this.over || b.solvedAt >= 0 || b.lostAt >= 0) return
     }
   }
 
@@ -396,10 +406,11 @@ class TapMatch extends PuzzleRace<State> {
         this.ctx.fx.stop(6)
         this.ctx.fx.flash(C.red, 0.3)
         this.ctx.fx.burst(at.x, at.y, C.red, { count: 22, speed: 520, size: 12, life: 0.6 })
-        if (!this.solo) this.ctx.fx.confetti(other(side))
+        if (!this.solo && this.s.boards[other(side)].lostAt < 0) this.ctx.fx.confetti(other(side))
       },
     })
-    this.finish(this.solo ? 0 : other(side), { note: 'Tray full', delay: 2 })
+    const winner = this.solo ? 0 : other(side)
+    this.decide(winner, () => this.finish(winner, { note: 'Tray full', delay: 2 }))
   }
 
   protected renderPanel(g: Draw, side: Side, w: number, h: number): void {
