@@ -36,7 +36,7 @@ import {
 } from './rules.ts'
 
 /** A match is first to N round wins; one round is a single race. */
-export const match: MatchSpec = { unit: 'wins', default: 1, min: 1, max: 5 }
+export const match: MatchSpec = { unit: 'wins', default: 1, min: 1, max: 5, solo: false }
 
 /** Seconds between a round's win and the next puzzle: the ending plays, then the banner. */
 const ROUND_GAP = 2.2

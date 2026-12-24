@@ -28,7 +28,7 @@ const layoutOf = (g: unknown): Layout => (g as { lay: Layout }).lay
 
 describe('tap match length', () => {
   it('declares one race as the default, first to five at most', () => {
-    expect(match).toEqual({ unit: 'wins', default: 1, min: 1, max: 5 })
+    expect(match).toEqual({ unit: 'wins', default: 1, min: 1, max: 5, solo: false })
   })
 
   it('plays races until one side reaches the chosen number of wins', () => {

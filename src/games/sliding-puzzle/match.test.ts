@@ -30,7 +30,7 @@ function playToResult(g: ReturnType<typeof game>): void {
 
 describe('sliding puzzle match length', () => {
   it('declares one race as the default, first to five at most', () => {
-    expect(match).toEqual({ unit: 'wins', default: 1, min: 1, max: 5 })
+    expect(match).toEqual({ unit: 'wins', default: 1, min: 1, max: 5, solo: false })
   })
 
   it('decides a single race when the length is the default', () => {

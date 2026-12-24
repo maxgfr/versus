@@ -76,7 +76,7 @@ const CAP = 300
 const BREAK = 2
 
 /** Race wins to take the match: one race is one round. Solo keeps a single time trial. */
-export const match: MatchSpec = { unit: 'wins', default: 1, min: 1, max: 5 }
+export const match: MatchSpec = { unit: 'wins', default: 1, min: 1, max: 5, solo: false }
 
 /** The rows and columns of the board, as cell lists. */
 const LINES: number[][] = [

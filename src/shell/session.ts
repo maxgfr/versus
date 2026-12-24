@@ -500,7 +500,8 @@ export class Session {
     })
     strip.append(favBtn)
     const spec = this.o.match
-    if (spec) strip.append(this.matchStepper(spec))
+    const alone = mode === '1p' && !m.ai
+    if (spec && !(alone && spec.solo === false)) strip.append(this.matchStepper(spec))
     const opts = this.o.options
     if (opts?.length && !this.guest) strip.append(this.optionsButton(opts))
 

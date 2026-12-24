@@ -66,6 +66,8 @@ export interface MatchSpec {
   min: number
   max: number
   step?: number
+  /** False when a solo game is one race whatever the length: the choice is then not offered. */
+  solo?: false
 }
 
 export function matchLabel(spec: MatchSpec, n: number): string {

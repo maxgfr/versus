@@ -292,3 +292,20 @@ it('keeps the screen on while a game is played, and only then', async () => {
   await page.pass(100)
   expect(held).toBe(0)
 })
+
+it('offers a match length alone only in the games that play it', async () => {
+  const stepper = () => page.app.querySelector('.stepper')
+  const solo = { ...meta, ai: false }
+  const wins = { unit: 'wins' as const, default: 1, min: 1, max: 5 }
+  await open({ meta: solo, mode: '1p', match: wins })
+  expect(stepper()).not.toBeNull()
+  session?.destroy()
+  await open({ meta: solo, mode: '1p', match: { ...wins, solo: false } })
+  expect(stepper()).toBeNull()
+  session?.destroy()
+  await open({ meta: solo, match: { ...wins, solo: false } })
+  expect(stepper()).not.toBeNull()
+  const { loadGame } = await import('../registry.ts')
+  for (const id of ['solitaire', 'sliding-puzzle', 'maze-paint', 'nuts-and-bolts', 'tap-match'])
+    expect((await loadGame(id)).match?.solo).toBe(false)
+})

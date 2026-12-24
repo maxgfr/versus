@@ -97,7 +97,7 @@ export interface State extends RaceBase {
 /** Seconds between two races, so the one just decided can be read. */
 const BREAK = 2
 /** Race wins to take the match: one race is one round. Solo keeps a single time trial. */
-export const match: MatchSpec = { unit: 'wins', default: 1, min: 1, max: 5 }
+export const match: MatchSpec = { unit: 'wins', default: 1, min: 1, max: 5, solo: false }
 
 class TapMatch extends PuzzleRace<State> {
   protected recordId = 'tap-match'
