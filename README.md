@@ -2,6 +2,8 @@
 
 Two-player mini-games for one phone, played face to face: put the phone flat on the table, red plays from the bottom, blue from the top. Also against the computer, or online between two phones.
 
+[![Demo: two players share one phone: a game of 4 in a Row, an air hockey goal, a paint fight, and the red and blue score adds up](docs/demo.webp)](https://versus.maxgfr.fr/)
+
 **Play now: https://versus.maxgfr.fr/** — then _Share → Add to Home Screen_ to install it. It works offline.
 
 - 126 original mini-games: board classics, dice, cards and quizzes, ball games, aiming, reflex duels, arena battles, runners, physics and puzzle races.
