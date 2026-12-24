@@ -26,6 +26,9 @@ export class Link {
   private present = new Set<string>()
   private watchers = new Set<(connected: boolean) => void>()
   private was = false
+  /** The other page's id on the relay, and whether it changed (a reload) with the old one still in the room. */
+  private page: string | null = null
+  private reloaded = false
   /** Relay only: pointer moves waiting to go, the latest per finger. */
   private moves = new Map<string, unknown>()
   private flushTimer = 0
@@ -37,7 +40,13 @@ export class Link {
     const room = 'room-' + code.toLowerCase()
     this.relay = new Relay(
       room,
-      () => this.changed(),
+      (id) => {
+        if (id !== null) {
+          this.reloaded = this.page !== null && this.page !== id
+          this.page = id
+        }
+        this.changed()
+      },
       (d) => this.dispatch(d),
     )
     try {
@@ -66,6 +75,8 @@ export class Link {
       const next = this.present.values().next()
       this.peer = next.done ? null : next.value
       this.changed()
+      // It never looked away: say that it is back, or it would not hear of the game in progress.
+      if (this.connected && (!next.done || this.reloaded)) this.tell(true)
     }
   }
 
@@ -81,7 +92,12 @@ export class Link {
   private changed(): void {
     const now = this.connected
     if (now === this.was) return
+    this.tell(now)
+  }
+
+  private tell(now: boolean): void {
     this.was = now
+    this.reloaded = false
     for (const w of this.watchers) w(now)
   }
 
