@@ -175,3 +175,21 @@ test('leaving tournament results saves the completed game exactly once', async (
   await expect(page.getByRole('heading', { name: 'Game 2 of 5' })).toBeVisible()
   await expect(page.locator('.t-list .w')).toHaveCount(1)
 })
+
+test('the Back button keeps a tournament under way, New tournament drops it', async ({ page }) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.5
+  })
+  await page.goto('./#/tournament')
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await page.getByRole('button', { name: 'Play Hex Bridge' }).click()
+  await playHexBridge(page)
+  await page.getByRole('button', { name: 'Next game' }).first().click()
+  await expect(page.getByRole('heading', { name: 'Game 2 of 5' })).toBeVisible()
+  await page.getByRole('button', { name: 'Back', exact: true }).click()
+  await page.getByRole('button', { name: 'Start a tournament' }).click()
+  await expect(page.getByRole('heading', { name: 'Game 2 of 5' })).toBeVisible()
+  await expect(page.locator('.t-list .w')).toHaveCount(1)
+  await page.getByRole('button', { name: 'New tournament' }).click()
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible()
+})

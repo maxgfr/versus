@@ -69,6 +69,12 @@ function tally(c: Cup): [number, number] {
   return [c.results.filter((r) => r === 0).length, c.results.filter((r) => r === 1).length]
 }
 
+/** Every game played, or a lead nobody can catch. */
+function over(c: Cup): boolean {
+  const half = c.games.length / 2
+  return c.results.length >= c.games.length || tally(c).some((wins) => wins > half)
+}
+
 export function tournament(root: HTMLElement): () => void {
   const page = h('div.screen.page')
   root.append(page)
@@ -80,7 +86,9 @@ export function tournament(root: HTMLElement): () => void {
     session = null
     const back = h('button.icon-btn.tile', { 'aria-label': 'Back' }, icon('back'))
     onTap(back, () => {
-      keep(null)
+      // One tap in the corner of a shared phone must not lose the scores: a run
+      // that is under way waits here, one that is over makes room for the next.
+      if (cup && over(cup)) keep(null)
       go('/')
     })
     const [rn, bn] = store.settings.names
@@ -123,7 +131,7 @@ export function tournament(root: HTMLElement): () => void {
     const c = cup
     const at = c.results.length
     const [r, b] = tally(c)
-    const done = at >= c.games.length || r > c.games.length / 2 || b > c.games.length / 2
+    const done = over(c)
     const list = h(
       'ol.t-list',
       ...c.games.map((g, i) =>
@@ -183,11 +191,17 @@ export function tournament(root: HTMLElement): () => void {
       `Play ${c.games[at]?.name ?? ''}`,
     )
     onTap(next, () => void play())
+    const drop = h('button.btn.tile.ghost', { style: { width: '100%' } }, 'New tournament')
+    onTap(drop, () => {
+      keep(null)
+      render()
+    })
     page.replaceChildren(
       h('header.page-head', back, h('h1', `Game ${at + 1} of ${c.games.length}`)),
       standings,
       list,
       next,
+      drop,
     )
   }
 
