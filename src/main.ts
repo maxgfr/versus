@@ -62,6 +62,9 @@ async function play(root: HTMLElement, id: string, code?: string): Promise<Clean
   const loading = h('div.loading', h('span.spinner'))
   root.append(loading)
   const [mod] = await Promise.all([loadGame(id), fontReady])
+  // Left while it was loading: opening it now would pull a friend into it, and
+  // closing it would undo what the game opened since has set up.
+  if (!loading.isConnected) return
   loading.remove()
   const s = new Session(root, {
     meta,
