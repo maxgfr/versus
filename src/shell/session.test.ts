@@ -158,6 +158,26 @@ it('tells the friend when the Back button leaves an online game', async () => {
   expect(sent.filter((t) => t === 'quit')).toHaveLength(1)
 })
 
+it('keeps the names saved on this phone out of an online game', async () => {
+  const { link, receive } = fakeLink('host')
+  const messages: unknown[] = []
+  link.send = (...m) => void messages.push(m)
+  const { store } = await import('../core/store.ts')
+  store.settings.names = ['Zoe', 'Max']
+  // What many games do: the host writes the text, and both phones show it.
+  class Announcer extends Counter {
+    override snapshot(): unknown {
+      return { text: `${this.ctx.names[0]} takes the round` }
+    }
+  }
+  await open({ mode: 'online', link, factory: () => (game = new Announcer()) })
+  bothReady()
+  receive('ready')
+  await page.pass(3000)
+  expect(JSON.stringify(messages)).toContain('Red takes the round')
+  expect(JSON.stringify(messages)).not.toMatch(/Zoe|Max/)
+})
+
 /** The game at its own address, one step after the home screen. */
 async function openAtItsAddress(): Promise<{ back: () => void; exits: () => number }> {
   const { route, startRouter } = await import('./router.ts')

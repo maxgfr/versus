@@ -217,6 +217,8 @@ export class Session {
   private names(): [string, string] {
     const [r, b] = store.settings.names
     if (this.o.demo) return ['Computer', 'Computer']
+    // The names saved here are those of the players around this phone: they stay on it.
+    if (this.o.mode === 'online') return ['Red', 'Blue']
     if (this.o.mode === '1p') return [r, this.o.meta.ai ? 'Computer' : 'Solo']
     return [r, b]
   }
