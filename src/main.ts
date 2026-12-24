@@ -49,6 +49,7 @@ async function play(root: HTMLElement, id: string, code?: string): Promise<Clean
   }
   let link: Link | null = null
   let pending: Pending | undefined
+  let stopListening: () => unknown = () => {}
   if (code) {
     const online = await import('./shell/online.ts')
     link = online.room(code)
@@ -57,11 +58,18 @@ async function play(root: HTMLElement, id: string, code?: string): Promise<Clean
       go(back, true)
       return
     }
-    if (link.role === 'guest') pending = online.takePending()
+    if (link.role === 'guest') {
+      pending = online.takePending()
+      // The host changed the match while the game loads here: its last round is the one to play.
+      stopListening = link.on('round', (d) => {
+        const r = d as Pending & { id: string }
+        if (r.id === id) pending = r
+      })
+    }
   }
   const loading = h('div.loading', h('span.spinner'))
   root.append(loading)
-  const [mod] = await Promise.all([loadGame(id), fontReady])
+  const [mod] = await Promise.all([loadGame(id), fontReady]).finally(stopListening)
   // Left while it was loading: opening it now would pull a friend into it, and
   // closing it would undo what the game opened since has set up.
   if (!loading.isConnected) return
