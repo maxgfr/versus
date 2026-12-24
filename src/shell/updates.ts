@@ -95,7 +95,8 @@ export async function checkForUpdate(): Promise<UpdateCheck> {
     await reg.update()
     // Nothing installing or waiting once the script is fetched: no new version.
     const fresh = reg.installing || reg.waiting ? await ready : pending
-    return fresh ? 'updating' : 'latest'
+    // Still downloading after that time (a slow network): it installs itself once it is there.
+    return fresh || reg.installing ? 'updating' : 'latest'
   } catch {
     return 'offline'
   } finally {

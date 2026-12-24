@@ -4,6 +4,7 @@ import { type FakePage, fakePage } from './fake-page.ts'
 interface Options {
   onNeedRefresh(): void
   onNeedReload?(): void
+  onRegisteredSW(url: string, reg: unknown): void
 }
 const update = vi.fn(async () => {})
 let sw: Options
@@ -67,4 +68,22 @@ it('lets a game finish when another tab installs the new version', async () => {
   go('/')
   expect(location.reload).toHaveBeenCalledTimes(1)
   expect(update).not.toHaveBeenCalled()
+})
+
+/** Checks by hand, while the browser takes its time over the new version. */
+async function checkSlowly(): Promise<string> {
+  vi.stubGlobal('navigator', { onLine: true })
+  const reg = { installing: {}, waiting: null, update: async () => {} }
+  await start('/')
+  sw.onRegisteredSW('sw.js', reg)
+  const { checkForUpdate } = await import('./updates.ts')
+  vi.useFakeTimers()
+  const answer = checkForUpdate()
+  await vi.advanceTimersByTimeAsync(16_000)
+  vi.useRealTimers()
+  return answer
+}
+
+it('does not say "up to date" while a new version is still downloading', async () => {
+  expect(await checkSlowly()).toBe('updating')
 })
