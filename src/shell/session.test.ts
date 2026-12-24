@@ -179,12 +179,14 @@ it('keeps the names saved on this phone out of an online game', async () => {
 })
 
 /** The game at its own address, one step after the home screen. */
-async function openAtItsAddress(): Promise<{ back: () => void; exits: () => number }> {
+async function openAtItsAddress(
+  o: Partial<SessionOpts> = {},
+): Promise<{ back: () => void; exits: () => number }> {
   const { route, startRouter } = await import('./router.ts')
   let exits = 0
   route(/^\/$/, (root) => root.append('home'))
   route(/^\/play\/counter$/, async () => {
-    const s = await open({ onExit: () => exits++ })
+    const s = await open({ onExit: () => exits++, ...o })
     return () => {
       s.destroy()
       session = null
@@ -231,6 +233,24 @@ it('leaves at once with the Back button when no game is in progress', async () =
   await page.pass(100)
   expect(location.hash).toBe('#/')
   expect(page.app.textContent).toBe('home')
+})
+
+it('shows the standings with the Back button, before and after a tournament game', async () => {
+  let shown = 0
+  const { back } = await openAtItsAddress({ onBack: () => shown++ })
+  back()
+  expect(shown).toBe(1)
+  expect(location.hash).toBe('#/play/counter')
+  bothReady()
+  await page.pass(3000)
+  back()
+  expect(shown).toBe(1)
+  button('Resume').press()
+  game.result = { winner: 0 }
+  await page.pass(3000)
+  back()
+  expect(shown).toBe(2)
+  expect(location.hash).toBe('#/play/counter')
 })
 
 it('leaves at once with the Back button from the result screen', async () => {

@@ -43,6 +43,8 @@ export interface SessionOpts {
   difficulty?: Difficulty | undefined
   /** Called when the players leave (menu / quit). */
   onExit: () => void
+  /** Tournament hook: Back before or after a game shows the standings, at the same address. */
+  onBack?: () => void
   /** Tournament hook: a result was reached. When set, the result screen offers "Next". */
   onResult?: (r: Result) => void
   onNext?: () => void
@@ -146,11 +148,15 @@ export class Session {
       roomGame(o.link.code, o.meta.id)
       this.wireNet(o.link)
     }
-    // Back in the middle of a game: stay, and let the pause panel ask.
+    // Back in the middle of a game: stay, and let the pause panel ask. Before
+    // or after it: one step back, which is another address but in a tournament.
     if (o.mode !== 'online' && !o.demo)
       this.offs.push(
         guardRoute(() => {
-          if (this.phase !== 'play' && this.phase !== 'count') return false
+          if (this.phase !== 'play' && this.phase !== 'count') {
+            o.onBack?.()
+            return o.onBack !== undefined
+          }
           this.pause(true, 'Quit this game? It will not be kept.')
           return true
         }),

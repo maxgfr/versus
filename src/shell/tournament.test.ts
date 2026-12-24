@@ -56,6 +56,21 @@ it('goes on with the same tournament after the page was reloaded', async () => {
   ])
 })
 
+it('goes back from a game to the standings, with its result if there is one', async () => {
+  await open()
+  button('Start').press()
+  button('Play').press()
+  await vi.waitFor(() => expect(title()).toBeUndefined())
+  played.onBack?.()
+  expect(title()).toBe('Game 1 of 5')
+
+  button('Play').press()
+  await vi.waitFor(() => expect(title()).toBeUndefined())
+  played.onResult?.({ winner: 0 })
+  played.onBack?.()
+  expect(title()).toBe('Game 2 of 5')
+})
+
 it('starts afresh when the saved tournament makes no sense', async () => {
   page.storage.set('versus.cup', JSON.stringify({ games: ['chess', 'gone'], results: [0] }))
   await open()

@@ -214,6 +214,7 @@ export function tournament(root: HTMLElement): () => void {
       banner: `Game ${at + 1} of ${c.games.length}`,
       // A completed game counts even if someone leaves from its result screen.
       onExit: () => (c.results.length > at ? go('/') : render()),
+      onBack: render,
       onResult: (res) => {
         c.results.push(res.winner)
         keep(c)
